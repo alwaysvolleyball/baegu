@@ -150,6 +150,7 @@ th{font-size:10.5px;color:var(--muted);font-weight:600;text-transform:uppercase;
 .key{display:flex;gap:12px;font-size:11px;color:var(--muted)}
 .key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 
+.cliplink{background:none;border:0;color:#4da3ff;font:inherit;cursor:pointer;padding:0}
 .video video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
 #court{position:absolute;inset:0;pointer-events:none}
 #court svg{width:100%;height:100%;display:block}
@@ -497,7 +498,7 @@ function matchView(){
   <div class="pad${S.started?'':' locked'}">
     ${padHTML()}
     <div class="undo"><span class="lbl">Last taps</span>${S.history.length?'<button class="link" data-act="undo">Undo last</button>':''}</div>
-    <ul class="feed">${recent.length?recent.map(e=>`<li><b>${e.skill==='rally'?(e.pt||describe(e)):describe(e)+(e.pt?' → '+e.pt:'')}</b>${S.yt?`<a href="https://www.youtube.com/watch?v=${S.yt}&t=${Math.max(0,e.t-5)}s" target="_blank" rel="noopener">clip ${fmt(e.t)} ↗</a>`:`<span>clip ${fmt(e.t)}</span>`}</li>`).join(''):'<li>No taps yet. Try Serve, then Ace.</li>'}</ul>
+    <ul class="feed">${recent.length?recent.map(e=>`<li><b>${e.skill==='rally'?(e.pt||describe(e)):describe(e)+(e.pt?' → '+e.pt:'')}</b>${S.yt?`<a href="https://www.youtube.com/watch?v=${S.yt}&t=${Math.max(0,e.t-5)}s" target="_blank" rel="noopener">clip ${fmt(e.t)} ↗</a>`:(vidOn?`<button class="cliplink" data-seek="${Math.max(0,e.t-5)}">▶ clip ${fmt(e.t)}</button>`:`<span>clip ${fmt(e.t)}</span>`)}</li>`).join(''):'<li>No taps yet. Try Serve, then Ace.</li>'}</ul>
     <div class="points">
       <button class="btn big good" data-act="won">Point us</button>
       <button class="btn big bad" data-act="lost">Point them</button>
@@ -660,6 +661,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-mfirst]');
 document.getElementById('ldyt').addEventListener('click',()=>{menu(false);if(vidOn){vid.pause();vid.hidden=true;vidOn=false;updateVideo()}S.ytAsk=true;ytBar();const u=document.getElementById('yturl');if(u)u.focus()});
 ytbar.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='yturl')ytUse();if(e.key==='Enter'&&e.target.id==='yttime')e.target.blur()});
 ytbar.addEventListener('change',e=>{if(e.target.id!=='yttime')return;const t=parseT(e.target.value);if(t===null){toast('Use minutes:seconds, like 12:04');e.target.value=fmt(S.clock);return}S.clock=t;document.getElementById('clk').textContent=fmt(t)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-seek]');if(!b||!vidOn)return;vid.currentTime=+b.dataset.seek;vid.play().catch(()=>{});addLog('ok','Jumped to clip '+fmt(+b.dataset.seek))});
 document.getElementById('ovbtn').addEventListener('click',()=>{S.overlay=!S.overlay;updateVideo()});
 document.getElementById('vfile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;menu(false);S.yt=null;S.ytAsk=false;vid.src=URL.createObjectURL(f);vid.hidden=false;vidOn=true;S.clock=0;addLog('ok','Video loaded · '+f.name);toast('Video loaded');updateVideo();ytBar()});
 vid.addEventListener('error',()=>{if(!vidOn)return;vidOn=false;vid.hidden=true;addLog('err','Video could not play · try an MP4 file');toast('That video format did not play');updateVideo()});
