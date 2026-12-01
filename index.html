@@ -162,7 +162,7 @@ th{font-size:10.5px;color:var(--muted);font-weight:600;text-transform:uppercase;
 /* team setup */
 .setup{padding:14px;display:flex;flex-direction:column;gap:14px;overflow:auto}
 .field{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);font-weight:600}
-.field input,.prow input,.prow select{font:500 14px var(--body);color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:8px;min-width:0;width:100%}
+.field input,.field select,.prow input,.prow select{font:500 14px var(--body);color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:8px;min-width:0;width:100%}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .prow{display:grid;grid-template-columns:70px 58px 1fr 70px;gap:6px;align-items:center}
 .prow .pos{font-size:10.5px;color:var(--muted);line-height:1.2}
@@ -173,7 +173,7 @@ th{font-size:10.5px;color:var(--muted);font-weight:600;text-transform:uppercase;
 #team-msg{color:var(--bad)}
 .ldwrap{position:relative}
 .ldmenu{position:absolute;right:0;top:calc(100% + 4px);background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.25);display:flex;flex-direction:column;min-width:150px;overflow:hidden;z-index:5}
-.ldmenu[hidden]{display:none}
+.ldmenu[hidden],#newteam[hidden],.ytbar[hidden],.rallybar[hidden]{display:none}
 .ldmenu label,.ldmenu button{background:none;border:0;text-align:left;padding:11px 14px;font:600 13px var(--body);color:var(--ink);cursor:pointer}
 .ldmenu label:hover,.ldmenu button:hover{background:var(--surface-2)}
 .ldmenu input{display:none}
@@ -256,7 +256,12 @@ const MYTEAM=[
 ];
 let ROSTER=MYTEAM.map(p=>({...p})),TEAM={us:'Cougar',them:'National'},LINEUP=[9,22,3,4,13,8];
 try{const sv=JSON.parse(localStorage.getItem('courtside-team')||'null');if(sv&&Array.isArray(sv.roster)&&sv.roster.length>=6&&sv.roster.length<=14){ROSTER=sv.roster;LINEUP=Array.isArray(sv.lineup)&&sv.lineup.length===6?sv.lineup:sv.roster.slice(0,6).map(p=>p.n);if(sv.team)TEAM=sv.team}}catch(e){}
-function saveTeam(){try{localStorage.setItem('courtside-team',JSON.stringify({roster:ROSTER,lineup:LINEUP,team:TEAM}))}catch(e){}}
+/* Saved teams: each "your team" keeps its own roster and starting six. The first one is migrated from the single saved team. */
+var TEAMS=[],ACTIVE='';try{const t=JSON.parse(localStorage.getItem('baegu-teams')||'[]');if(Array.isArray(t))TEAMS=t.filter(x=>x&&x.id&&Array.isArray(x.roster)&&x.roster.length>=6&&Array.isArray(x.lineup)&&x.lineup.length===6);ACTIVE=localStorage.getItem('baegu-team-active')||''}catch(e){}
+if(!TEAMS.length)TEAMS=[{id:'t1',name:TEAM.us,roster:ROSTER,lineup:LINEUP}];
+{const at=TEAMS.find(t=>t.id===ACTIVE)||TEAMS[0];ACTIVE=at.id;ROSTER=at.roster;LINEUP=at.lineup;TEAM.us=at.name}
+function saveTeam(){const at=TEAMS.find(t=>t.id===ACTIVE);if(at){at.name=TEAM.us;at.roster=ROSTER;at.lineup=LINEUP}try{localStorage.setItem('courtside-team',JSON.stringify({roster:ROSTER,lineup:LINEUP,team:TEAM}));localStorage.setItem('baegu-teams',JSON.stringify(TEAMS));localStorage.setItem('baegu-team-active',ACTIVE)}catch(e){}}
+function useTeam(id){const t=TEAMS.find(x=>x.id===id);if(!t)return;ACTIVE=id;ROSTER=t.roster;LINEUP=t.lineup;TEAM.us=t.name;if(!S.events.length)S.court=LINEUP.slice();saveTeam();addLog('ok','Switched to team '+t.name)}
 let HIST=[];try{const h=JSON.parse(localStorage.getItem('courtside-matches')||'[]');if(Array.isArray(h))HIST=h.filter(m=>m&&Array.isArray(m.events))}catch(e){}
 function snapMatch(){return {id:S.mid,date:S.date,us:TEAM.us,them:TEAM.them,set:S.set,sets:S.sets.slice(),cur:{us:S.us,them:S.them},events:S.events.slice(),roster:ROSTER.slice()}}
 function saveMatch(){if(!S.events.length)return;const m=snapMatch(),i=HIST.findIndex(h=>h.id===S.mid);if(i>=0)HIST[i]=m;else HIST.push(m);HIST=HIST.slice(-40);try{localStorage.setItem('courtside-matches',JSON.stringify(HIST))}catch(e){}}
@@ -627,7 +632,8 @@ function teamView(){
   const posOpts=['S','OH','MB','OPP','DS','L'],where=['Right back','Right front','Middle front','Left front','Left back','Middle back'];
   const rows=[];for(let i=0;i<14;i++)rows.push(ROSTER[i]||{n:'',name:'',pos:'OH'});
   screen.innerHTML=`<div class="setup">
-    <div class="two"><label class="field">Your team<input id="t-us" value="${esc(TEAM.us)}" maxlength="20"></label><label class="field">Opponent<input id="t-them" value="${esc(TEAM.them)}" maxlength="20"></label></div>
+    <div class="two"><label class="field">Your team<select id="t-us" aria-label="Your team">${TEAMS.map(t=>`<option value="${esc(t.id)}"${t.id===ACTIVE?' selected':''}>${esc(t.name)}</option>`).join('')}<option value="__new">+ Add new team</option></select></label><label class="field">Opponent<input id="t-them" value="${esc(TEAM.them)}" maxlength="20"></label></div>
+    <div class="two" id="newteam" hidden><label class="field">New team name<input id="nt-name" maxlength="20" placeholder="e.g. Cougar 16U"></label><div class="field" style="justify-content:flex-end;gap:6px"><button class="btn hot" data-act="nt-create" style="min-height:40px">Create team</button><button class="btn skip" data-act="nt-cancel" style="min-height:36px">Cancel</button></div></div>
     <h2>Roster</h2><p class="note">Up to 14 players. Leave unused rows blank. Saved on this device.</p>
     <div class="prow r3 hdr"><span>Jersey</span><span>Name</span><span>Role</span></div>
     ${rows.map((p,i)=>`<div class="prow r3"><input id="n${i}" inputmode="numeric" maxlength="2" placeholder="#" value="${p.n}" aria-label="Jersey number, player ${i+1}"><input id="nm${i}" maxlength="14" placeholder="Name" value="${esc(p.name)}" aria-label="Name, player ${i+1}"><select id="ps${i}" aria-label="Role, player ${i+1}">${posOpts.map(o=>`<option${o===p.pos?' selected':''}>${o}</option>`).join('')}</select></div>`).join('')}
@@ -652,6 +658,11 @@ function render(){
 /* ---------- events ---------- */
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.tab=b.dataset.tab;render()});
 screen.addEventListener('change',e=>{if(e.target.id==='r-match'){const v=e.target.value;S.reportSrc=v==='live'||v==='sample'?v:Number(v.slice(1));S.rSet='all';render();return}if(e.target.id==='r-set'){S.rSet=e.target.value==='all'?'all':Number(e.target.value);render();return}if(e.target.id!=='mdate')return;if(!e.target.value){e.target.value=S.date;return}S.date=e.target.value;addLog('ok','Match date set · '+S.date);toast('Date: '+niceDate(S.date))});
+screen.addEventListener('change',e=>{if(e.target.id!=='t-us')return;const v=e.target.value;if(v==='__new'){document.getElementById('newteam').hidden=false;const n=document.getElementById('nt-name');n.value='';n.focus();return}if(S.events.length&&S.started){toast('End this match before switching teams');e.target.value=ACTIVE;return}useTeam(v);toast('Team: '+TEAM.us);render()});
+screen.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;
+  if(b.dataset.act==='nt-cancel'){document.getElementById('newteam').hidden=true;document.getElementById('t-us').value=ACTIVE}
+  if(b.dataset.act==='nt-create'){const nm=document.getElementById('nt-name').value.trim();if(!nm){toast('Type a team name');return}if(TEAMS.some(t=>t.name.toLowerCase()===nm.toLowerCase())){toast('You already have a team called '+nm);return}if(S.events.length&&S.started){toast('End this match first');return}
+    const ro=['S','OH','MB','OPP','OH','MB'].map((r,i)=>({n:i+1,name:'Player '+(i+1),pos:r}));const t={id:'t'+Date.now(),name:nm,roster:ro,lineup:[1,2,3,4,5,6]};TEAMS.push(t);useTeam(t.id);toast('Created '+nm+'. Enter the roster, then Save team');render()}});
 screen.addEventListener('input',e=>{if(e.target.id==='t-us'||e.target.id==='t-them'){const b=document.getElementById(e.target.id==='t-us'?'fs-us':'fs-them');if(b)b.textContent=e.target.value.trim()||(e.target.id==='t-us'?'Us':'Opponent')}});
 screen.addEventListener('input',e=>{if(S.tab!=='team'||!/^(n|nm)\d+$/.test(e.target.id))return;const ro=readRoster();for(let i=0;i<6;i++){const s=document.getElementById('st'+i),v=Number(s.value);s.innerHTML=starterOpts(ro,v)}});
 const ytbar=document.getElementById('ytbar');
@@ -722,7 +733,7 @@ screen.addEventListener('click',e=>{
       ro.push({n,name:nm||('Player '+(i+1)),pos:document.getElementById('ps'+i).value})}
     if(ro.length<6){msg.textContent='Enter at least 6 players.';return}
     const lu=[];for(let i=0;i<6;i++){const v=Number(document.getElementById('st'+i).value);if(!ro.some(p=>p.n===v)){msg.textContent='Pick a starter for P'+(i+1)+'.';return}if(lu.includes(v)){msg.textContent='#'+v+' is picked as a starter twice.';return}lu.push(v)}
-    ROSTER=ro;LINEUP=lu;if(!S.events.length||S.court.some(n=>!ro.some(p=>p.n===n)))S.court=lu.slice();TEAM={us:document.getElementById('t-us').value.trim()||'Us',them:document.getElementById('t-them').value.trim()||'Opponent'};saveTeam();
+    ROSTER=ro;LINEUP=lu;if(!S.events.length||S.court.some(n=>!ro.some(p=>p.n===n)))S.court=lu.slice();TEAM={us:TEAM.us||'Us',them:document.getElementById('t-them').value.trim()||'Opponent'};saveTeam();
     addLog('ok','Team saved · '+ro.map(p=>'#'+p.n).join(' '));
     if(d.act==='new-match'){saveMatch();Object.assign(S,{started:false,mid:Date.now(),setLineup:LINEUP.slice(),date:today(),set:1,sets:[],rSet:'all',confirmEnd:false,setFirst:undefined,clock:(vidOn||S.yt)?S.clock:0,court:LINEUP.slice(),events:[],us:0,them:0,r:0,serving:S.firstServe!=='them',step:null,history:[],reportSrc:'live',tab:'match'});addLog('ok','New match started · '+(S.serving?'we serve':'they serve'));toast('New match ready');render();return}
     toast('Team saved');render();return}
