@@ -184,6 +184,7 @@ th{font-size:10.5px;color:var(--muted);font-weight:600;text-transform:uppercase;
 .rallybar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 14px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
 .rallybar b{color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
 .rallybar .sp{flex:1}
+.rallybar .rbreak{flex-basis:100%;height:0}
 .rallybar label{display:flex;gap:4px;align-items:center;white-space:nowrap}
 .rallybar .no{color:#c0392b}
 .ytbar a,.feed a{color:var(--navy);font-weight:600;text-decoration:none}
@@ -422,8 +423,19 @@ function courtSVG(){
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function updateVideo(){document.getElementById('court').innerHTML=courtSVG();const b=document.getElementById('ovbtn');b.setAttribute('aria-pressed',S.overlay);b.textContent=(S.overlay?'Hide':'Show')+' rotation'}
 function onCourt(){return [4,3,2,5,6,1].map(k=>atPos(k,S.r))}
-function playerButtons(attr){
-  return `<div class="grid g3">${onCourt().map(p=>`<button class="btn num${p.pos==='L'?' lib':''}" ${attr||'data-player'}="${p.n}"><b>#${p.n}</b><small>${esc(p.name)} · ${p.pos}</small></button>`).join('')}</div>`;
+/* System view for attack, ball handling and ref violation: front row OH, MB, S; back row L (or the serving MB), OPP, OH.
+   Pass and Sub keep the true rotation from onCourt(). */
+function systemCourt(){
+  const front=[4,3,2].map(k=>atPos(k,S.r)),back=[5,6,1].map(k=>atPos(k,S.r)),all=front.concat(back),used=new Set(),slot=Array(6).fill(null);
+  const take=(i,cands)=>{const p=cands.find(x=>x&&!used.has(x.n));if(p){slot[i]=p;used.add(p.n)}};
+  const role=(list,r)=>list.filter(p=>p.pos===r);
+  take(0,role(front,'OH').concat(role(all,'OH')));take(1,role(front,'MB').concat(role(all,'MB')));take(2,role(all,'S'));
+  take(3,role(all,'L').concat(role(back,'MB'),role(all,'MB')));take(4,role(all,'OPP'));take(5,role(all,'OH'));
+  const rest=all.filter(p=>!used.has(p.n));for(let i=0;i<6;i++)if(!slot[i])slot[i]=rest.shift();
+  return slot;
+}
+function playerButtons(attr,sys){
+  return `<div class="grid g3">${(sys?systemCourt():onCourt()).map(p=>`<button class="btn num${p.pos==='L'?' lib':''}" ${attr||'data-player'}="${p.n}"><b>#${p.n}</b><small>${esc(p.name)} · ${p.pos}</small></button>`).join('')}</div>`;
 }
 function padHTML(){
   const st=S.step;
@@ -452,9 +464,9 @@ function padHTML(){
   }
   if(st.skill==='oppatk'){
     const who='<b>'+esc(TEAM.them)+' attack</b>';
-    if(st.loc===undefined)return head(who+' · from where?')+`<div class="grid g4">${['Left','Middle','Right'].map(v=>`<button class="btn big" data-oloc="${v}">${v}</button>`).join('')}<button class="btn skip" data-oloc="">Skip</button></div>`;
+    if(st.loc===undefined)return head(who+' · from where?')+`<div class="grid g4">${['Left','Middle','Right'].map(v=>`<button class="btn big" data-oloc="${v}">${v}</button>`).join('')}<button class="btn skip" data-oloc="">Skip</button></div>${simple()?'':`<div class="grid" style="margin-top:8px"><button class="btn big" data-ores="freeball">Freeball<small>easy ball to us</small></button></div>`}`;
     if(simple())return head(who+(st.loc?' · '+st.loc:'')+' · result?')+`<div class="grid g2"><button class="btn big bad" data-ores="kill">Kill<small>point to them</small></button><button class="btn big good" data-ores="error">Error<small>point to us</small></button></div>`;
-    return head(who+(st.loc?' · '+st.loc:'')+' · result?')+`<div class="grid g2"><button class="btn big bad" data-ores="kill">Kill<small>point to them</small></button><button class="btn big good" data-ores="error">Error<small>point to us</small></button><button class="btn big" data-ores="freeball">Freeball<small>easy ball to us</small></button><button class="btn big" data-ores="dug">Dug<small>we kept it alive</small></button></div>`;
+    return head(who+(st.loc?' · '+st.loc:'')+' · result?')+`<div class="grid g2"><button class="btn big bad" data-ores="kill">Kill<small>point to them</small></button><button class="btn big good" data-ores="error">Error<small>point to us</small></button><button class="btn big" data-ores="dug">Dug<small>we kept it alive</small></button></div>`;
   }
   if(st.skill==='oppserve'){
     return head('<b>'+esc(TEAM.them)+' serve</b> · result?')+`<div class="grid g3">
@@ -472,9 +484,9 @@ function padHTML(){
     return head('<b>Other error</b> · what kind?')+`<div class="grid g2"><button class="btn big bad" data-kind="bh">Ball handling<small>double, lift, carry</small></button><button class="btn big bad" data-kind="vio">Violation<small>net, foot fault, rotation</small></button></div>`;
   }
   if(st.skill==='fault'){
-    return head('<b>'+(st.kind==='bh'?'Ball handling':'Violation')+'</b> · who?')+playerButtons()+`<button class="btn skip sent" data-player="0" style="min-height:44px">Team / not sure</button>`;
+    return head('<b>'+(st.kind==='bh'?'Ball handling':'Violation')+'</b> · who?')+playerButtons(0,true)+`<button class="btn skip sent" data-player="0" style="min-height:44px">Team / not sure</button>`;
   }
-  if(!st.player){return head('<b>'+st.skill[0].toUpperCase()+st.skill.slice(1)+'</b> · who?')+playerButtons()}
+  if(!st.player){return head('<b>'+st.skill[0].toUpperCase()+st.skill.slice(1)+'</b> · who?')+playerButtons(0,st.skill==='attack')}
   if(st.skill==='pass'){
     return head('Pass · <b>#'+st.player+'</b> · rating?')+`<div class="grid g4">${[0,1,2,3].map(v=>`<button class="btn big ${v===3?'good':v===0?'bad':''}" data-rating="${v}">${v}</button>`).join('')}</div>
     <p class="note">0 = aced, point to them · 1 = setter can't run a middle · 2 = some options · 3 = perfect</p>`;
@@ -688,7 +700,7 @@ var RL=null;try{const r=JSON.parse(localStorage.getItem('baegu-rallies')||'null'
 function saveRL(){try{localStorage.setItem('baegu-rallies',JSON.stringify(RL))}catch(e){}}
 function rallyBar(){const el=document.getElementById('rallybar');el.hidden=!RL||!vidOn||S.tab!=='match'||simple();if(el.hidden)return;
   const R=RL.rallies,r=R[RL.i]||R[0],live=R.filter(x=>x.ok!==false).length;
-  el.innerHTML=`<b>Rally ${RL.i+1} / ${R.length}</b><span>${fmt(Math.round(r.s))}–${fmt(Math.round(r.e))}${r.ok===false?' · <span class="no">not a rally</span>':''}</span><span class="sp"></span><label><input type="checkbox" id="rskip" ${RL.skip?'checked':''}>Skip dead time</label><button class="sbtn" id="rprev" aria-label="Previous rally">◀</button><button class="sbtn" id="rplay">Play rally</button><button class="sbtn" id="rnext" aria-label="Next rally">▶</button><button class="sbtn" id="rno">${r.ok===false?'Undo':'Not a rally'}</button><button class="sbtn" id="rclear" aria-label="Remove rally list">✕</button>`}
+  el.innerHTML=`<b>Rally ${RL.i+1} / ${R.length}</b><span>${fmt(Math.round(r.s))}–${fmt(Math.round(r.e))}${r.ok===false?' · <span class="no">not a rally</span>':''}</span><span class="sp"></span><label><input type="checkbox" id="rskip" ${RL.skip?'checked':''}>Skip dead time</label><span class="rbreak"></span><button class="sbtn" id="rprev" aria-label="Previous rally">◀</button><button class="sbtn" id="rplay">Play rally</button><button class="sbtn" id="rnext" aria-label="Next rally">▶</button><button class="sbtn" id="rno">${r.ok===false?'Undo':'Not a rally'}</button><button class="sbtn" id="rclear" aria-label="Remove rally list">✕</button>`}
 function rallyGo(i,play=true){if(!RL)return;const R=RL.rallies;i=Math.max(0,Math.min(R.length-1,i));RL.i=i;saveRL();vid.currentTime=Math.max(0,R[i].s-2);if(play)vid.play().catch(()=>{});rallyBar()}
 function rallyStep(d){if(!RL)return;const R=RL.rallies;let i=RL.i+d;while(i>=0&&i<R.length&&R[i].ok===false)i+=d;if(i<0||i>=R.length){toast(d>0?'Last rally':'First rally');return}rallyGo(i)}
 document.getElementById('rallybar').addEventListener('click',e=>{const id=e.target.id;if(id==='rprev')rallyStep(-1);if(id==='rnext')rallyStep(1);if(id==='rplay')rallyGo(RL.i);
