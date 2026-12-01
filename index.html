@@ -423,14 +423,15 @@ function courtSVG(){
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function updateVideo(){document.getElementById('court').innerHTML=courtSVG();const b=document.getElementById('ovbtn');b.setAttribute('aria-pressed',S.overlay);b.textContent=(S.overlay?'Hide':'Show')+' rotation'}
 function onCourt(){return [4,3,2,5,6,1].map(k=>atPos(k,S.r))}
-/* System view for attack, ball handling and ref violation: front row OH, MB, S; back row L (or the serving MB), OPP, OH.
+/* System view for attack, ball handling and ref violation: front row OH, MB, S or OPP (whichever is front); back row L (or the serving MB), OH, S or OPP (whichever is back).
    Pass and Sub keep the true rotation from onCourt(). */
 function systemCourt(){
   const front=[4,3,2].map(k=>atPos(k,S.r)),back=[5,6,1].map(k=>atPos(k,S.r)),all=front.concat(back),used=new Set(),slot=Array(6).fill(null);
   const take=(i,cands)=>{const p=cands.find(x=>x&&!used.has(x.n));if(p){slot[i]=p;used.add(p.n)}};
   const role=(list,r)=>list.filter(p=>p.pos===r);
-  take(0,role(front,'OH').concat(role(all,'OH')));take(1,role(front,'MB').concat(role(all,'MB')));take(2,role(all,'S'));
-  take(3,role(all,'L').concat(role(back,'MB'),role(all,'MB')));take(4,role(all,'OPP'));take(5,role(all,'OH'));
+  const so=list=>list.filter(p=>p.pos==='S'||p.pos==='OPP');
+  take(0,role(front,'OH').concat(role(all,'OH')));take(1,role(front,'MB').concat(role(all,'MB')));take(2,so(front).concat(so(all)));
+  take(3,role(all,'L').concat(role(back,'MB'),role(all,'MB')));take(4,role(all,'OH'));take(5,so(back).concat(so(all)));
   const rest=all.filter(p=>!used.has(p.n));for(let i=0;i<6;i++)if(!slot[i])slot[i]=rest.shift();
   return slot;
 }
