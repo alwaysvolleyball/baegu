@@ -180,6 +180,11 @@ th{font-size:10.5px;color:var(--muted);font-weight:600;text-transform:uppercase;
 .ytbar input{font:500 13px var(--body);color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:7px 8px;min-width:0}
 .ytbar #yturl{flex:1}
 .ytbar #yttime{width:76px;font-variant-numeric:tabular-nums}
+.rallybar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 14px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+.rallybar b{color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rallybar .sp{flex:1}
+.rallybar label{display:flex;gap:4px;align-items:center;white-space:nowrap}
+.rallybar .no{color:#c0392b}
 .ytbar a,.feed a{color:var(--navy);font-weight:600;text-decoration:none}
 .sbtn{border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:8px;padding:7px 10px;font:600 12px var(--body);cursor:pointer}
 .prow.r3{grid-template-columns:60px 1fr 76px}
@@ -215,16 +220,17 @@ th{font-size:10.5px;color:var(--muted);font-weight:600;text-transform:uppercase;
 
 <div class="app">
   <div class="top">
-    <h1>Baegu <span class="ver">v1.1.1</span></h1>
+    <h1>Baegu <span class="ver">v2.0 beta</span></h1>
     <div class="seg modeseg" id="modeseg"><button data-mode="simple">Simple</button><button data-mode="advanced">Advanced</button></div>
   </div>
   <div class="video" id="video">
     <video id="vid" playsinline controls hidden></video>
     <div id="court"></div>
     <div class="rec"><i></i><span id="clk">0:00</span></div>
-    <div class="vbtns"><div class="ldwrap"><button class="ovbtn" id="ldbtn" aria-haspopup="true" aria-expanded="false">Load video ▾</button><div class="ldmenu" id="ldmenu" hidden><label for="vfile">Video file<input type="file" id="vfile" accept="video/*"></label><button id="ldyt">YouTube link</button></div></div><button class="ovbtn" id="ovbtn" aria-pressed="false">Show rotation</button></div>
+    <div class="vbtns"><div class="ldwrap"><button class="ovbtn" id="ldbtn" aria-haspopup="true" aria-expanded="false">Load video ▾</button><div class="ldmenu" id="ldmenu" hidden><label for="vfile">Video file<input type="file" id="vfile" accept="video/*"></label><button id="ldyt">YouTube link</button><label for="rfile">Rally list (AI)<input type="file" id="rfile" accept=".json,application/json"></label></div></div><button class="ovbtn" id="ovbtn" aria-pressed="false">Show rotation</button></div>
   </div>
   <div class="ytbar" id="ytbar"></div>
+  <div class="rallybar" id="rallybar" hidden></div>
   <div class="screen" id="screen"></div>
   <nav class="tabs" role="tablist">
     <button role="tab" data-tab="team" aria-selected="false">Team</button>
@@ -634,7 +640,7 @@ function teamView(){
 function render(){
   document.getElementById('serveModal')?.remove();
   document.getElementById('video').hidden=S.tab!=='match';
-  ytBar();
+  ytBar();rallyBar();
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===S.tab));
   saveMatch();
   if(S.tab==='match'){matchView();if(S.askServe)document.body.insertAdjacentHTML('beforeend',`<div class="modal" id="serveModal" role="dialog" aria-label="Who serves first"><div class="box"><h3>Who serves first?</h3><div class="grid"><button class="btn" data-mfirst="us">${esc(TEAM.us)}</button><button class="btn" data-mfirst="them">${esc(TEAM.them)}</button></div><button class="link" data-mfirst="cancel">Cancel</button></div></div>`)}else if(S.tab==='report')reportView();else if(S.tab==='team')teamView();else logView();
@@ -662,8 +668,25 @@ document.getElementById('ldyt').addEventListener('click',()=>{menu(false);if(vid
 ytbar.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='yturl')ytUse();if(e.key==='Enter'&&e.target.id==='yttime')e.target.blur()});
 ytbar.addEventListener('change',e=>{if(e.target.id!=='yttime')return;const t=parseT(e.target.value);if(t===null){toast('Use minutes:seconds, like 12:04');e.target.value=fmt(S.clock);return}S.clock=t;document.getElementById('clk').textContent=fmt(t)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-seek]');if(!b||!vidOn)return;vid.currentTime=+b.dataset.seek;vid.play().catch(()=>{});addLog('ok','Jumped to clip '+fmt(+b.dataset.seek))});
+
+/* v2: AI rally list. A JSON file {match, rallies:[{s,e}]} made by the rally finder; jump rally to rally, skip dead time, mark false rallies. */
+var RL=null;try{const r=JSON.parse(localStorage.getItem('baegu-rallies')||'null');if(r&&Array.isArray(r.rallies))RL=r}catch(e){}
+function saveRL(){try{localStorage.setItem('baegu-rallies',JSON.stringify(RL))}catch(e){}}
+function rallyBar(){const el=document.getElementById('rallybar');el.hidden=!RL||!vidOn||S.tab!=='match';if(el.hidden)return;
+  const R=RL.rallies,r=R[RL.i]||R[0],live=R.filter(x=>x.ok!==false).length;
+  el.innerHTML=`<b>Rally ${RL.i+1} / ${R.length}</b><span>${fmt(Math.round(r.s))}–${fmt(Math.round(r.e))}${r.ok===false?' · <span class="no">not a rally</span>':''}</span><span class="sp"></span><label><input type="checkbox" id="rskip" ${RL.skip?'checked':''}>Skip dead time</label><button class="sbtn" id="rprev" aria-label="Previous rally">◀</button><button class="sbtn" id="rplay">Play rally</button><button class="sbtn" id="rnext" aria-label="Next rally">▶</button><button class="sbtn" id="rno">${r.ok===false?'Undo':'Not a rally'}</button><button class="sbtn" id="rclear" aria-label="Remove rally list">✕</button>`}
+function rallyGo(i,play=true){if(!RL)return;const R=RL.rallies;i=Math.max(0,Math.min(R.length-1,i));RL.i=i;saveRL();vid.currentTime=Math.max(0,R[i].s-2);if(play)vid.play().catch(()=>{});rallyBar()}
+function rallyStep(d){if(!RL)return;const R=RL.rallies;let i=RL.i+d;while(i>=0&&i<R.length&&R[i].ok===false)i+=d;if(i<0||i>=R.length){toast(d>0?'Last rally':'First rally');return}rallyGo(i)}
+document.getElementById('rallybar').addEventListener('click',e=>{const id=e.target.id;if(id==='rprev')rallyStep(-1);if(id==='rnext')rallyStep(1);if(id==='rplay')rallyGo(RL.i);
+  if(id==='rno'){const r=RL.rallies[RL.i];r.ok=r.ok===false?null:false;saveRL();addLog('ok',(r.ok===false?'Marked not a rally ':'Rally restored ')+fmt(Math.round(r.s)));if(r.ok===false)rallyStep(1);else rallyBar()}
+  if(id==='rclear'){RL=null;try{localStorage.removeItem('baegu-rallies')}catch(e){}rallyBar()}});
+document.getElementById('rallybar').addEventListener('change',e=>{if(e.target.id==='rskip'){RL.skip=e.target.checked;saveRL()}});
+document.getElementById('rfile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;menu(false);f.text().then(t=>{const d=JSON.parse(t);if(!d||!Array.isArray(d.rallies)||!d.rallies.length)throw 0;
+  RL={match:String(d.match||f.name),rallies:d.rallies.map(r=>({s:+r.s,e:+r.e,ok:null})).filter(r=>r.e>r.s).sort((a,b)=>a.s-b.s),i:0,skip:true};saveRL();addLog('ok','Rally list loaded · '+RL.rallies.length+' rallies');toast(RL.rallies.length+' rallies loaded'+(vidOn?'':'. Now load the video'));if(vidOn)rallyGo(0,false);else rallyBar()}).catch(()=>{toast('That is not a Baegu rally list');addLog('err','Rally list could not be read')});e.target.value=''});
+vid.addEventListener('timeupdate',()=>{if(!RL)return;const R=RL.rallies,t=vid.currentTime;let j=R.findIndex(x=>x.ok!==false&&x.e+3>=t);if(j<0)return;
+  if(RL.skip&&!vid.paused&&R[j].s-2>t+1)vid.currentTime=R[j].s-2;if(j!==RL.i){RL.i=j;saveRL();rallyBar()}});
 document.getElementById('ovbtn').addEventListener('click',()=>{S.overlay=!S.overlay;updateVideo()});
-document.getElementById('vfile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;menu(false);S.yt=null;S.ytAsk=false;vid.src=URL.createObjectURL(f);vid.hidden=false;vidOn=true;S.clock=0;addLog('ok','Video loaded · '+f.name);toast('Video loaded');updateVideo();ytBar()});
+document.getElementById('vfile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;menu(false);S.yt=null;S.ytAsk=false;vid.src=URL.createObjectURL(f);vid.hidden=false;vidOn=true;S.clock=0;addLog('ok','Video loaded · '+f.name);toast('Video loaded');updateVideo();ytBar();if(RL)rallyGo(RL.i||0,false)});
 vid.addEventListener('error',()=>{if(!vidOn)return;vidOn=false;vid.hidden=true;addLog('err','Video could not play · try an MP4 file');toast('That video format did not play');updateVideo()});
 vid.addEventListener('timeupdate',()=>{S.clock=Math.floor(vid.currentTime);document.getElementById('clk').textContent=fmt(S.clock)});
 const modeseg=document.getElementById('modeseg');
