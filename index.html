@@ -261,11 +261,15 @@ try{const sv=JSON.parse(localStorage.getItem('courtside-team')||'null');if(sv&&A
 var TEAMS=[],ACTIVE='';try{const t=JSON.parse(localStorage.getItem('baegu-teams')||'[]');if(Array.isArray(t))TEAMS=t.filter(x=>x&&x.id&&Array.isArray(x.roster)&&x.roster.length>=6&&Array.isArray(x.lineup)&&x.lineup.length===6);ACTIVE=localStorage.getItem('baegu-team-active')||''}catch(e){}
 if(!TEAMS.length)TEAMS=[{id:'t1',name:TEAM.us,roster:ROSTER,lineup:LINEUP}];
 {const at=TEAMS.find(t=>t.id===ACTIVE)||TEAMS[0];ACTIVE=at.id;ROSTER=at.roster;LINEUP=at.lineup;TEAM.us=at.name}
-function saveTeam(){const at=TEAMS.find(t=>t.id===ACTIVE);if(at){at.name=TEAM.us;at.roster=ROSTER;at.lineup=LINEUP}try{localStorage.setItem('courtside-team',JSON.stringify({roster:ROSTER,lineup:LINEUP,team:TEAM}));localStorage.setItem('baegu-teams',JSON.stringify(TEAMS));localStorage.setItem('baegu-team-active',ACTIVE)}catch(e){}}
+function saveTeam(){const at=TEAMS.find(t=>t.id===ACTIVE);if(at){at.name=TEAM.us;at.roster=ROSTER;at.lineup=LINEUP}try{localStorage.setItem('courtside-team',JSON.stringify({roster:ROSTER,lineup:LINEUP,team:TEAM}));localStorage.setItem('baegu-teams',JSON.stringify(TEAMS));localStorage.setItem('baegu-team-active',ACTIVE)}catch(e){}cloudTeams()}
 function useTeam(id){const t=TEAMS.find(x=>x.id===id);if(!t)return;ACTIVE=id;ROSTER=t.roster;LINEUP=t.lineup;TEAM.us=t.name;if(!S.events.length)S.court=LINEUP.slice();saveTeam();addLog('ok','Switched to team '+t.name)}
 let HIST=[];try{const h=JSON.parse(localStorage.getItem('courtside-matches')||'[]');if(Array.isArray(h))HIST=h.filter(m=>m&&Array.isArray(m.events))}catch(e){}
 function snapMatch(){return {id:S.mid,date:S.date,us:TEAM.us,them:TEAM.them,set:S.set,sets:S.sets.slice(),cur:{us:S.us,them:S.them},events:S.events.slice(),roster:ROSTER.slice()}}
-function saveMatch(){if(!S.events.length)return;const m=snapMatch(),i=HIST.findIndex(h=>h.id===S.mid);if(i>=0)HIST[i]=m;else HIST.push(m);HIST=HIST.slice(-40);try{localStorage.setItem('courtside-matches',JSON.stringify(HIST))}catch(e){}}
+/* Backup to Claude: when the page runs as a claude.ai artifact with the db capability, every saved match and the teams are copied there too. */
+var CDB=null;function cloudMatch(m){if(CDB&&m)CDB.doc('matches/m'+m.id).set(JSON.parse(JSON.stringify(m))).catch(()=>{})}
+function cloudTeams(){if(CDB)CDB.doc('teams/all').set(JSON.parse(JSON.stringify({teams:TEAMS,active:ACTIVE}))).catch(()=>{})}
+(async()=>{try{const db=await window.claude?.use?.('db');if(!db)return;CDB=db;HIST.forEach(cloudMatch);cloudTeams()}catch(e){}})();
+function saveMatch(){if(!S.events.length)return;const m=snapMatch(),i=HIST.findIndex(h=>h.id===S.mid);if(i>=0)HIST[i]=m;else HIST.push(m);HIST=HIST.slice(-40);try{localStorage.setItem('courtside-matches',JSON.stringify(HIST))}catch(e){}if(CDB){clearTimeout(saveMatch._t);saveMatch._t=setTimeout(()=>cloudMatch(m),3000)}}
 const byNum=n=>ROSTER.find(p=>p.n===n)||{n,name:'#'+n,pos:''};
 // position p (1..6) in rotation r (0..5)
 const libero=()=>ROSTER.find(p=>p.pos==='L'&&!S.court.includes(p.n));
@@ -355,7 +359,7 @@ function addLog(k,m){S.log.unshift({t:fmt(S.clock),k,m})}
 function record(e){
   S.history.push({side:S.side,us:S.us,them:S.them,r:S.r,serving:S.serving,served:S.served,rs:S.rallyStart||0,n:S.events.length,logN:S.log.length});
   if(e.skill==='serve')S.served=true;
-  if((e.skill==='serve'&&e.result==='in')||(e.skill==='attack'&&e.result==='in play'))S.side='them';
+  if((e.skill==='serve'&&e.result==='in')||(e.skill==='attack'&&(e.result==='in play'||e.result==='freeball')))S.side='them';
   if(e.skill==='oppatk'&&(e.result==='freeball'||e.result==='dug'))S.side='us';
   S.confirmEnd=false;S.confirmEndM=false;e.t=S.clock;e.rot=S.r;e.serving=S.serving;e.set=S.set;S.events.push(e);
   addLog('ok','Tap saved · '+describe(e));
@@ -497,9 +501,9 @@ function padHTML(){
   }
   if(st.skill==='attack'){
     const so='Attack · <b>#'+st.player+'</b>';
-    if(simple())return head(so+' · result?')+`<div class="grid g2"><button class="btn big good" data-res="kill">Kill<small>point to us</small></button><button class="btn big bad" data-res="error">Error<small>point to them</small></button></div>`;
+    if(simple())return head(so+' · result?')+`<div class="grid g3"><button class="btn big good" data-res="kill">Kill<small>point to us</small></button><button class="btn big" data-res="freeball">Freeball<small>easy ball over</small></button><button class="btn big bad" data-res="error">Error<small>point to them</small></button></div>`;
     if(!quick&&st.shot===undefined){
-      return head(so+(st.setLoc?' · '+st.setLoc:'')+' · which shot?')+`<div class="grid g4">${['Line','Cross','Tip'].map(v=>`<button class="btn" data-shot="${v}">${v}</button>`).join('')}<button class="btn skip" data-shot="">Skip</button></div>`;
+      return head(so+(st.setLoc?' · '+st.setLoc:'')+' · which shot?')+`<div class="grid g4">${['Line','Cross','Tip'].map(v=>`<button class="btn" data-shot="${v}">${v}</button>`).join('')}<button class="btn skip" data-shot="">Skip</button></div><div class="grid" style="margin-top:8px"><button class="btn big" data-res="freeball">Freeball<small>easy ball over</small></button></div>`;
     }
     return head(so+(st.setLoc?' · '+st.setLoc:'')+(st.shot?' · '+st.shot:'')+' · result?')+`<div class="grid g4"><button class="btn big good" data-res="kill">Kill</button><button class="btn big" data-res="in play">In play</button><button class="btn big bad" data-res="blocked">Blocked</button><button class="btn big bad" data-res="error">Error</button></div><p class="note">Blocked = stuffed by their block for a point. It counts as an attack error.</p>`;
   }
@@ -544,7 +548,7 @@ function stats(ev,roster){
     if(e.skill==='oppserve'){os++;if(e.result!=='error')osIn++;if(e.result==='ace')oace++;if(e.result==='error')oerr++}
     if(e.skill==='serve'){srv++;p.srv++;if(e.result!=='error'){srvIn++;p.srvIn++}if(e.result==='ace')p.ace++;else if(e.result==='error'){se++;p.srvErr++}}
     if(e.skill==='pass'){p.pass++;p.passSum+=e.rating;if(e.aced){p.aced=(p.aced||0)+1;oace++}}
-    if(e.skill==='attack'){p.ta++;if(e.result==='kill'){p.k++;ak++}if(e.result==='error'||e.result==='blocked'){p.ae++;ae++}if(e.result==='blocked')p.abl=(p.abl||0)+1;if(e.shot&&shots[e.shot]){shots[e.shot].a++;if(e.result==='kill')shots[e.shot].k++}}
+    if(e.skill==='attack'&&e.result==='freeball'){p.fb=(p.fb||0)+1}else if(e.skill==='attack'){p.ta++;if(e.result==='kill'){p.k++;ak++}if(e.result==='error'||e.result==='blocked'){p.ae++;ae++}if(e.result==='blocked')p.abl=(p.abl||0)+1;if(e.shot&&shots[e.shot]){shots[e.shot].a++;if(e.result==='kill')shots[e.shot].k++}}
     if(e.skill==='block'){if(e.result==='kill'){p.bk++;bk++}else if(e.result==='touch'){p.bt++}else{p.be++;be++}}
     if(e.skill==='fault'){if(e.kind==='bh')bh++;else vio++;p.fe=(p.fe||0)+1}
     if(e.skill==='rally'){const x=R[e.rot];if(e.serving){x.bp++;if(e.won)x.bpW++}else{x.so++;if(e.won)x.soW++}}
