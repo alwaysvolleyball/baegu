@@ -153,6 +153,7 @@ th{font-size:10.5px;color:var(--muted);font-weight:600;text-transform:uppercase;
 .cliplink{background:none;border:0;color:#4da3ff;font:inherit;cursor:pointer;padding:0}
 .video video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
 #court{position:absolute;inset:0;pointer-events:none}
+.video.simplev video,.video.simplev .vbtns,.video.simplev .rec{display:none!important}
 #court svg{width:100%;height:100%;display:block}
 .vbtns{position:absolute;top:8px;right:10px;display:flex;gap:6px;z-index:2}
 .vbtns .ovbtn{position:static}
@@ -338,7 +339,7 @@ setInterval(()=>{if(vidOn)S.clock=Math.floor(vid.currentTime);else if(S.clockRun
   const yt=document.getElementById('yttime');if(yt&&document.activeElement!==yt)yt.value=fmt(S.clock);const yo=document.getElementById('ytopen');if(yo)yo.href='https://www.youtube.com/watch?v='+S.yt+'&t='+S.clock+'s'},1000);
 function ytId(u){const m=String(u).match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/live\/|\/embed\/)([\w-]{11})/);return m?m[1]:null}
 function parseT(s){const p=String(s).trim().split(':').map(x=>x===''?NaN:Number(x));if(!p.length||p.length>3||p.some(x=>isNaN(x)||x<0))return null;return p.reduce((a,b)=>a*60+b,0)}
-function ytBar(){const el=document.getElementById('ytbar');el.hidden=S.tab!=='match'||vidOn||(!S.yt&&!S.ytAsk);if(el.hidden)return;
+function ytBar(){const el=document.getElementById('ytbar');el.hidden=S.tab!=='match'||simple()||vidOn||(!S.yt&&!S.ytAsk);if(el.hidden)return;
   if(!S.yt){el.innerHTML=`<input id="yturl" placeholder="Paste a YouTube link" aria-label="YouTube link"><button class="sbtn" id="ytuse">Use</button><button class="sbtn" id="ytcancel" aria-label="Cancel">✕</button>`;return}
   el.innerHTML=`<a href="https://www.youtube.com/watch?v=${S.yt}&t=${S.clock}s" target="_blank" rel="noopener" id="ytopen">Open YouTube ↗</a><span style="margin-left:auto">Time</span><input id="yttime" value="${fmt(S.clock)}" aria-label="Video time, minutes and seconds"><button class="sbtn" id="ytplay">${S.clockRun?'Pause':'Play'}</button><button class="sbtn" id="ytclear" aria-label="Remove YouTube link">✕</button>`}
 
@@ -395,13 +396,13 @@ function courtSVG(){
   // top-down court, our side at bottom. positions: front 4 3 2, back 5 6 1
   const P={4:[90,108],3:[160,108],2:[230,108],5:[90,142],6:[160,142],1:[230,142]};
   let dots='';
-  if(S.overlay){
+  if(S.overlay||simple()){
     for(const k of [1,2,3,4,5,6]){
       const pl=atPos(k,S.r),[x,y]=P[k],srv=k===1&&S.serving;
       dots+=`<g><circle cx="${x}" cy="${y}" r="13" fill="${srv?'#E9963F':pl.pos==='L'?'#A9CFF0':'#1E4A72'}" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="11" font-weight="700" fill="${pl.pos==='L'?'#0F2D47':'#fff'}" font-family="Inter,sans-serif">${pl.n}</text><text x="${x+20}" y="${y+3}" text-anchor="start" font-size="8" fill="#fff" font-family="Inter,sans-serif">${pl.pos}</text></g>`;
     }
   }
-  if(vidOn)return S.overlay?`<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid meet"><g transform="translate(-22,-22) scale(.6)"><rect x="50" y="86" width="220" height="94" rx="6" fill="rgba(0,0,0,.6)"/><line x1="50" y1="92" x2="270" y2="92" stroke="#fff" stroke-width="3"/>${dots}</g></svg>`:'';
+  if(vidOn&&!simple())return S.overlay?`<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid meet"><g transform="translate(-22,-22) scale(.6)"><rect x="50" y="86" width="220" height="94" rx="6" fill="rgba(0,0,0,.6)"/><line x1="50" y1="92" x2="270" y2="92" stroke="#fff" stroke-width="3"/>${dots}</g></svg>`:'';
   return `<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-label="Court view">
   <rect width="320" height="180" fill="#20303c"/>
   <rect x="50" y="14" width="220" height="166" fill="#C99A5B"/>
@@ -410,7 +411,7 @@ function courtSVG(){
   <line x1="50" y1="70" x2="270" y2="70" stroke="#fff" stroke-width="1.2" opacity=".8"/>
   <line x1="50" y1="114" x2="270" y2="114" stroke="#fff" stroke-width="1.2" opacity=".8"/>
   <text x="160" y="40" text-anchor="middle" font-size="10" fill="#fff" opacity=".7" font-family="Inter,sans-serif">OPPONENT</text>
-  ${S.overlay?'':'<text x="160" y="150" text-anchor="middle" font-size="10" fill="#fff" opacity=".7" font-family="Inter,sans-serif">'+(S.yt?'WATCHING ON YOUTUBE':'VIDEO PREVIEW')+'</text>'}
+  ${S.overlay||simple()?'':'<text x="160" y="150" text-anchor="middle" font-size="10" fill="#fff" opacity=".7" font-family="Inter,sans-serif">'+(S.yt?'WATCHING ON YOUTUBE':'VIDEO PREVIEW')+'</text>'}
   ${dots}</svg>`;
 }
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -640,6 +641,7 @@ function teamView(){
 function render(){
   document.getElementById('serveModal')?.remove();
   document.getElementById('video').hidden=S.tab!=='match';
+  document.getElementById('video').classList.toggle('simplev',simple());if(simple()&&vidOn)vid.pause();
   ytBar();rallyBar();
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===S.tab));
   saveMatch();
@@ -672,7 +674,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-seek]');if
 /* v2: AI rally list. A JSON file {match, rallies:[{s,e}]} made by the rally finder; jump rally to rally, skip dead time, mark false rallies. */
 var RL=null;try{const r=JSON.parse(localStorage.getItem('baegu-rallies')||'null');if(r&&Array.isArray(r.rallies))RL=r}catch(e){}
 function saveRL(){try{localStorage.setItem('baegu-rallies',JSON.stringify(RL))}catch(e){}}
-function rallyBar(){const el=document.getElementById('rallybar');el.hidden=!RL||!vidOn||S.tab!=='match';if(el.hidden)return;
+function rallyBar(){const el=document.getElementById('rallybar');el.hidden=!RL||!vidOn||S.tab!=='match'||simple();if(el.hidden)return;
   const R=RL.rallies,r=R[RL.i]||R[0],live=R.filter(x=>x.ok!==false).length;
   el.innerHTML=`<b>Rally ${RL.i+1} / ${R.length}</b><span>${fmt(Math.round(r.s))}–${fmt(Math.round(r.e))}${r.ok===false?' · <span class="no">not a rally</span>':''}</span><span class="sp"></span><label><input type="checkbox" id="rskip" ${RL.skip?'checked':''}>Skip dead time</label><button class="sbtn" id="rprev" aria-label="Previous rally">◀</button><button class="sbtn" id="rplay">Play rally</button><button class="sbtn" id="rnext" aria-label="Next rally">▶</button><button class="sbtn" id="rno">${r.ok===false?'Undo':'Not a rally'}</button><button class="sbtn" id="rclear" aria-label="Remove rally list">✕</button>`}
 function rallyGo(i,play=true){if(!RL)return;const R=RL.rallies;i=Math.max(0,Math.min(R.length-1,i));RL.i=i;saveRL();vid.currentTime=Math.max(0,R[i].s-2);if(play)vid.play().catch(()=>{});rallyBar()}
