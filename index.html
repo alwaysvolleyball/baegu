@@ -551,6 +551,7 @@ function reportView(){
   const ro=m?m.roster:DEF;const s=stats(src,ro);const THEM=m?m.them:'Opponent';
   const weakest=s.R.map((x,i)=>({i,v:x.so?x.soW/x.so:1})).sort((a,b)=>a.v-b.v)[0].i;
   const anyRot=s.R.some(x=>x.so||x.bp);
+  const sm=simple();/* Simple mode report hides stats the Simple pad never records: blocked attacks, shots, freeballs, digs */
   screen.innerHTML=`<div class="rep">
     <div class="rsel"><label>Match${msel}</label><label>Set${ssel}</label></div>
     ${mline}${setBtns}
@@ -560,9 +561,9 @@ function reportView(){
       <div class="head"><small>Errors</small><b>${s.errs}</b><span>breakdown at the end</span></div>
     </div>
     <section><h2>Players</h2><div class="tbl"><table>
-      <thead><tr><th>Player</th><th>+</th><th>−</th><th>+/−</th><th>Srv in</th><th>Aces</th><th>K</th><th>Att err</th><th>Blkd</th><th>Eff</th><th>Blk K</th><th>Pass</th></tr></thead>
-      <tbody>${ro.filter(p=>{const x=s.P[p.n];return !m||(live&&S.court.includes(p.n))||x.srv||x.ta||x.pass||x.bk||x.be}).map(p=>{const x=s.P[p.n];const pl=x.ace+x.k+x.bk,mi=x.srvErr+x.ae+x.be+(x.fe||0)+(x.aced||0),nt=pl-mi;return `<tr><td>#${p.n} ${esc(p.name)}</td><td>${pl}</td><td>${mi}</td><td><b style="color:${nt>0?'var(--good)':nt<0?'var(--bad)':'inherit'}">${nt>0?'+'+nt:nt<0?'−'+(-nt):'0'}</b></td><td>${pct(x.srvIn,x.srv)}</td><td>${x.ace}</td><td>${x.k}</td><td>${x.ae}</td><td>${x.abl||0}</td><td>${x.ta?((x.k-x.ae)/x.ta).toFixed(3).replace(/^0/,''):'–'}</td><td>${x.bk}</td><td>${x.pass?(x.passSum/x.pass).toFixed(2):'–'}</td></tr>`}).join('')}</tbody>
-    </table></div><p class="note">+ = kills, aces and block kills. − = serve, attack, ball handling and ref errors, plus times aced. Eff = (kills − errors) ÷ attempts. Blkd = times blocked (included in Att err). Pass = average on the 0–3 scale.</p></section>
+      <thead><tr><th>Player</th><th>+</th><th>−</th><th>+/−</th><th>Srv in</th><th>Aces</th><th>K</th><th>Att err</th>${sm?'':'<th>Blkd</th>'}<th>Eff</th><th>Blk K</th><th>Pass</th></tr></thead>
+      <tbody>${ro.filter(p=>{const x=s.P[p.n];return !m||(live&&S.court.includes(p.n))||x.srv||x.ta||x.pass||x.bk||x.be}).map(p=>{const x=s.P[p.n];const pl=x.ace+x.k+x.bk,mi=x.srvErr+x.ae+x.be+(x.fe||0)+(x.aced||0),nt=pl-mi;return `<tr><td>#${p.n} ${esc(p.name)}</td><td>${pl}</td><td>${mi}</td><td><b style="color:${nt>0?'var(--good)':nt<0?'var(--bad)':'inherit'}">${nt>0?'+'+nt:nt<0?'−'+(-nt):'0'}</b></td><td>${pct(x.srvIn,x.srv)}</td><td>${x.ace}</td><td>${x.k}</td><td>${x.ae}</td>${sm?'':`<td>${x.abl||0}</td>`}<td>${x.ta?((x.k-x.ae)/x.ta).toFixed(3).replace(/^0/,''):'–'}</td><td>${x.bk}</td><td>${x.pass?(x.passSum/x.pass).toFixed(2):'–'}</td></tr>`}).join('')}</tbody>
+    </table></div><p class="note">+ = kills, aces and block kills. − = serve, attack, ball handling and ref errors, plus times aced. Eff = (kills − errors) ÷ attempts.${sm?'':' Blkd = times blocked (included in Att err).'} Pass = average on the 0–3 scale.</p></section>
     <section><h2>Rotations</h2>
       ${anyRot?`<p class="note">Rotation ${weakest+1} loses the most points when receiving. Start practice there.</p>`:'<p class="note">Score some points to see which rotation struggles.</p>'}
       <div class="key"><span><i style="background:color-mix(in srgb,var(--navy) 55%,transparent)"></i>Side-out % (receiving)</span><span><i style="background:color-mix(in srgb,var(--accent) 60%,transparent)"></i>Break-point % (serving)</span></div>
@@ -571,9 +572,9 @@ function reportView(){
         <div class="bar bp"><i style="width:${x.bp?x.bpW/x.bp*100:0}%"></i><span>${pct(x.bpW,x.bp)} · ${x.bpW}/${x.bp}</span></div></div></div>`).join('')}</div>
     </section>
     <section><h2>${esc(THEM)} serving</h2><p class="note">Their serve errors (free points for us): <b>${s.oerr}</b></p>${s.oace?`<p class="note">${s.oace} serve ace${s.oace>1?'s':''} against us. Who was aced:</p><div class="tbl"><table><thead><tr><th>Player</th><th>Aced</th><th>Passes</th><th>Pass avg</th></tr></thead><tbody>${ro.filter(p=>s.P[p.n].aced).sort((a,b)=>s.P[b.n].aced-s.P[a.n].aced).map(p=>{const x=s.P[p.n];return `<tr><td>#${p.n} ${esc(p.name)}</td><td>${x.aced}</td><td>${x.pass}</td><td>${(x.passSum/x.pass).toFixed(2)}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="note">No aces against us yet. When they ace us, tap Pass, the player, then Aced. When they miss a serve, tap Serve error.</p>'}</section>
-    <section><h2>${esc(THEM)} attacking</h2>${s.oa.n?`<p class="note">${s.oa.n} attacks tracked · ${s.oa.fb} freeballs · ${s.oa.dug} dug by us</p><div class="tbl"><table><thead><tr><th>From</th><th>Kills</th><th>Errors</th></tr></thead><tbody>${['Left','Middle','Right','Unknown'].filter(k=>k!=='Unknown'||s.oa.Unknown.k+s.oa.Unknown.e).map(k=>`<tr><td>${k==='Unknown'?'Not marked':k}</td><td>${s.oa[k].k}</td><td>${s.oa[k].e}</td></tr>`).join('')}</tbody></table></div>`:'<p class="note">When the ball is on their side, tap Their attack to track where their kills and errors come from.</p>'}</section>
-    <section><h2>Attacks by shot</h2><div class="tbl"><table><thead><tr><th>Shot</th><th>Attempts</th><th>Kills</th><th>Kill %</th></tr></thead>
-      <tbody>${Object.entries(s.shots).map(([k,v])=>`<tr><td>${k}</td><td>${v.a}</td><td>${v.k}</td><td>${pct(v.k,v.a)}</td></tr>`).join('')}</tbody></table></div></section>
+    <section><h2>${esc(THEM)} attacking</h2>${s.oa.n?`<p class="note">${s.oa.n} attacks tracked${sm?'':` · ${s.oa.fb} freeballs · ${s.oa.dug} dug by us`}</p><div class="tbl"><table><thead><tr><th>From</th><th>Kills</th><th>Errors</th></tr></thead><tbody>${['Left','Middle','Right','Unknown'].filter(k=>k!=='Unknown'||s.oa.Unknown.k+s.oa.Unknown.e).map(k=>`<tr><td>${k==='Unknown'?'Not marked':k}</td><td>${s.oa[k].k}</td><td>${s.oa[k].e}</td></tr>`).join('')}</tbody></table></div>`:'<p class="note">When the ball is on their side, tap Their attack to track where their kills and errors come from.</p>'}</section>
+    ${sm?'':`<section><h2>Attacks by shot</h2><div class="tbl"><table><thead><tr><th>Shot</th><th>Attempts</th><th>Kills</th><th>Kill %</th></tr></thead>
+      <tbody>${Object.entries(s.shots).map(([k,v])=>`<tr><td>${k}</td><td>${v.a}</td><td>${v.k}</td><td>${pct(v.k,v.a)}</td></tr>`).join('')}</tbody></table></div></section>`}
     ${errorSection(s)}
   </div>`;
 }
