@@ -518,7 +518,8 @@ function matchView(){
     <span class="setno">Set ${S.set}</span>
     ${S.sets.length?`<span class="sets">${S.sets.map(x=>x.us+'–'+x.them).join(', ')}</span>`:''}
     ${!S.started?'<button class="link start" data-act="start-match">Start Match</button>':`<button class="link ${S.confirmEnd?'warn':''}" data-act="end-set" ${S.confirmEndM?'hidden':''}>${S.confirmEnd?'Tap again to end set '+S.set+' ('+S.us+'–'+S.them+')':'End set'}</button>
-    ${S.confirmEnd?'':`<button class="link ${S.confirmEndM?'warn':''}" data-act="end-match">${S.confirmEndM?'Tap again to end match':'End match'}</button>`}`}
+    ${S.confirmEnd?'':`<button class="link ${S.confirmEndM?'warn':''}" data-act="end-match">${S.confirmEndM?'Tap again to end match':'End match'}</button>`}
+    ${S.confirmEnd||S.confirmEndM?'':'<button class="link" data-act="reset-match">Reset</button>'}`}
   </div>
   <div class="score">
     <div class="team"><small>${esc(TEAM.us)}</small><b>${S.us}</b></div>
@@ -646,7 +647,7 @@ function logView(){
       <div class="head"><small>Warnings</small><b class="warn">${warns}</b></div>
       <div class="head"><small>Errors</small><b class="err">${errs}</b></div>
     </div>
-    <div class="vhours"><small>Video hours logged</small><b>${fmtH(vhTotal())}</b></div>
+    <div class="vhours"><small>Video hours logged</small><b>${(vhTotal()/3600).toFixed(1)} hours</b></div>
     <button class="btn report-btn" data-act="problem" style="min-height:0;padding:10px 14px">Report a problem</button>
     <ul class="loglist">${S.log.map(l=>`<li><span class="t">${l.t}</span><span class="${l.k}">${l.k==='ok'?'✓':l.k==='warn'?'!':'✕'}</span><span>${esc(l.m)}</span></li>`).join('')}</ul>
   </div>`;
@@ -672,13 +673,13 @@ function teamView(){
   </div>`;
 }
 function render(){
-  document.getElementById('serveModal')?.remove();
+  document.getElementById('serveModal')?.remove();document.getElementById('resetModal')?.remove();
   document.getElementById('video').hidden=S.tab!=='match';
   document.getElementById('video').classList.toggle('simplev',simple());if(simple()&&vidOn)vid.pause();
   ytBar();rallyBar();
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===S.tab));
   saveMatch();
-  if(S.tab==='match'){matchView();if(S.askServe)document.body.insertAdjacentHTML('beforeend',`<div class="modal" id="serveModal" role="dialog" aria-label="Who serves first"><div class="box"><h3>Who serves first?</h3><div class="grid"><button class="btn" data-mfirst="us">${esc(TEAM.us)}</button><button class="btn" data-mfirst="them">${esc(TEAM.them)}</button></div><button class="link" data-mfirst="cancel">Cancel</button></div></div>`)}else if(S.tab==='report')reportView();else if(S.tab==='team')teamView();else logView();
+  if(S.tab==='match'){matchView();if(S.askServe)document.body.insertAdjacentHTML('beforeend',`<div class="modal" id="serveModal" role="dialog" aria-label="Who serves first"><div class="box"><h3>Who serves first?</h3><div class="grid"><button class="btn" data-mfirst="us">${esc(TEAM.us)}</button><button class="btn" data-mfirst="them">${esc(TEAM.them)}</button></div><button class="link" data-mfirst="cancel">Cancel</button></div></div>`);if(S.askReset)document.body.insertAdjacentHTML('beforeend',`<div class="modal" id="resetModal" role="alertdialog" aria-label="Reset match"><div class="box"><h3>Reset this match?</h3><p style="margin:0 0 14px;color:var(--muted)">This erases every tap and the score for this match (${S.sets.map(x=>x.us+'–'+x.them).concat(S.us||S.them?[S.us+'–'+S.them]:[]).join(', ')||'0–0'}). It can't be undone.</p><div class="grid"><button class="btn" data-reset="no">Cancel</button><button class="btn" data-reset="yes" style="background:var(--bad);color:#fff;border-color:transparent">Yes, reset</button></div></div></div>`)}else if(S.tab==='report')reportView();else if(S.tab==='team')teamView();else logView();
 }
 
 /* ---------- events ---------- */
@@ -702,6 +703,11 @@ const ldmenu=document.getElementById('ldmenu'),ldbtn=document.getElementById('ld
 function menu(open){ldmenu.hidden=!open;ldbtn.setAttribute('aria-expanded',open)}
 ldbtn.addEventListener('click',e=>{e.stopPropagation();menu(ldmenu.hidden)});
 document.addEventListener('click',e=>{if(!e.target.closest('.ldwrap'))menu(false)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-reset]');if(!b)return;S.askReset=false;
+  if(b.dataset.reset==='yes'){const id=S.mid;HIST=HIST.filter(h=>h.id!==id);try{localStorage.setItem('courtside-matches',JSON.stringify(HIST))}catch(x){}clearTimeout(saveMatch._t);if(CDB)try{CDB.doc('matches/m'+id).delete().catch(()=>{})}catch(x){}
+    Object.assign(S,{started:false,mid:Date.now(),setLineup:LINEUP.slice(),date:today(),set:1,sets:[],rSet:'all',confirmEnd:false,confirmEndM:false,setFirst:undefined,court:LINEUP.slice(),events:[],us:0,them:0,r:0,serving:S.firstServe!=='them',side:'us',served:false,rallyStart:0,step:null,history:[],reportSrc:'live'});
+    addLog('warn','Match reset · all taps erased');toast('Match reset')}
+  render()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mfirst]');if(!b)return;const v=b.dataset.mfirst;S.askServe=false;
   if(v!=='cancel'){S.firstServe=v;S.serving=v==='us';S.setFirst=undefined;S.started=true;S.side='us';S.served=false;addLog('ok','Match started · '+(S.serving?'we serve':'they serve'));toast('Match started')}render()});
 document.getElementById('ldyt').addEventListener('click',()=>{menu(false);if(vidOn){vid.pause();vid.hidden=true;vidOn=false;updateVideo()}S.ytAsk=true;ytBar();const u=document.getElementById('yturl');if(u)u.focus()});
@@ -738,6 +744,7 @@ screen.addEventListener('click',e=>{
   if(d.src){S.reportSrc=d.src;render();return}
   if(d.rset){S.rSet=d.rset==='all'?'all':Number(d.rset);render();return}
   if(d.act==='start-match'){S.askServe=true;render();return}
+  if(d.act==='reset-match'){S.askReset=true;S.confirmEnd=false;S.confirmEndM=false;render();return}
   if(d.act==='end-match'){if(!S.confirmEndM){S.confirmEndM=true;S.confirmEnd=false;render();return}
     if(S.us||S.them)S.sets.push({us:S.us,them:S.them});S.us=0;S.them=0;const old=S.mid,res=S.sets.map(x=>x.us+'–'+x.them).join(', ')||'no sets';const won=S.sets.filter(x=>x.us>x.them).length,lost=S.sets.filter(x=>x.them>x.us).length;
     if(!S.events.length)S.events.push({t:S.clock,set:S.set,skill:'note',auto:true});saveMatch();addLog('ok','Match ended · '+won+'–'+lost+' in sets ('+res+')');
