@@ -1,9 +1,10 @@
 {
   "cur": {
-    "them": 7,
-    "us": 5
+    "them": 8,
+    "us": 7
   },
   "date": "2026-12-02",
+  "ended": false,
   "events": [
     {
       "player": 15,
@@ -350,9 +351,127 @@
       "skill": "rally",
       "t": 528,
       "won": true
+    },
+    {
+      "player": 10,
+      "result": "in",
+      "rot": 2,
+      "serving": true,
+      "set": 1,
+      "skill": "serve",
+      "t": 520
+    },
+    {
+      "loc": "Left",
+      "pt": "point them · 5–8",
+      "result": "kill",
+      "rot": 2,
+      "serving": true,
+      "set": 1,
+      "skill": "oppatk",
+      "t": 527
+    },
+    {
+      "auto": true,
+      "rot": 2,
+      "serving": true,
+      "set": 1,
+      "skill": "rally",
+      "t": 527,
+      "won": false
+    },
+    {
+      "player": 15,
+      "rating": 1,
+      "rot": 2,
+      "serving": false,
+      "set": 1,
+      "skill": "pass",
+      "t": 547
+    },
+    {
+      "player": 5,
+      "pt": "point us · 6–8",
+      "result": "kill",
+      "rot": 2,
+      "serving": false,
+      "set": 1,
+      "shot": "Cross",
+      "skill": "attack",
+      "t": 566
+    },
+    {
+      "auto": true,
+      "rot": 2,
+      "serving": false,
+      "set": 1,
+      "skill": "rally",
+      "t": 566,
+      "won": true
+    },
+    {
+      "player": 5,
+      "result": "in",
+      "rot": 3,
+      "serving": true,
+      "set": 1,
+      "skill": "serve",
+      "t": 570
+    },
+    {
+      "loc": null,
+      "pt": "point us · 7–8",
+      "result": "error",
+      "rot": 3,
+      "serving": true,
+      "set": 1,
+      "skill": "oppatk",
+      "t": 577
+    },
+    {
+      "auto": true,
+      "rot": 3,
+      "serving": true,
+      "set": 1,
+      "skill": "rally",
+      "t": 577,
+      "won": true
+    },
+    {
+      "player": 5,
+      "result": "in",
+      "rot": 3,
+      "serving": true,
+      "set": 1,
+      "skill": "serve",
+      "t": 591
     }
   ],
   "id": 1796224081561,
+  "live": {
+    "court": [
+      15,
+      12,
+      10,
+      5,
+      4,
+      7
+    ],
+    "r": 3,
+    "rallyStart": 46,
+    "served": true,
+    "serving": true,
+    "setLineup": [
+      15,
+      12,
+      10,
+      5,
+      4,
+      7
+    ],
+    "side": "them",
+    "started": true
+  },
   "roster": [
     {
       "n": 4,
@@ -383,6 +502,16 @@
       "n": 15,
       "name": "Rivin",
       "pos": "MB"
+    },
+    {
+      "n": 1,
+      "name": "Sub1",
+      "pos": "OH"
+    },
+    {
+      "n": 2,
+      "name": "Sub2",
+      "pos": "S"
     }
   ],
   "set": 1,
