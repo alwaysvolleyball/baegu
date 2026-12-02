@@ -646,8 +646,7 @@ function logView(){
       <div class="head"><small>Warnings</small><b class="warn">${warns}</b></div>
       <div class="head"><small>Errors</small><b class="err">${errs}</b></div>
     </div>
-    <div class="vhours"><div><small>Video hours logged</small><b>${fmtH(vhTotal())}</b><span>${Object.keys(VH.v).length} videos · ${(vhTotal()/3600).toFixed(1)} hours</span></div>
-      <details><summary>Show videos</summary><ul>${Object.values(VH.v).sort((a,b)=>b.a.localeCompare(a.a)).map(x=>`<li><span>${esc(x.n)}</span><span>${x.a}</span><span>${fmtH(x.d)}</span></li>`).join('')}</ul></details></div>
+    <div class="vhours"><small>Video hours logged</small><b>${fmtH(vhTotal())}</b></div>
     <button class="btn report-btn" data-act="problem" style="min-height:0;padding:10px 14px">Report a problem</button>
     <ul class="loglist">${S.log.map(l=>`<li><span class="t">${l.t}</span><span class="${l.k}">${l.k==='ok'?'✓':l.k==='warn'?'!':'✕'}</span><span>${esc(l.m)}</span></li>`).join('')}</ul>
   </div>`;
