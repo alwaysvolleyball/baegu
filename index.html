@@ -150,8 +150,10 @@ th{font-size:10.5px;color:var(--muted);font-weight:600;text-transform:uppercase;
 .key{display:flex;gap:12px;font-size:11px;color:var(--muted)}
 .key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 
+.cliplink{background:none;border:0;color:#4da3ff;font:inherit;cursor:pointer;padding:0}
 .video video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
 #court{position:absolute;inset:0;pointer-events:none}
+.video.simplev video,.video.simplev .vbtns,.video.simplev .rec{display:none!important}
 #court svg{width:100%;height:100%;display:block}
 .vbtns{position:absolute;top:8px;right:10px;display:flex;gap:6px;z-index:2}
 .vbtns .ovbtn{position:static}
@@ -160,7 +162,7 @@ th{font-size:10.5px;color:var(--muted);font-weight:600;text-transform:uppercase;
 /* team setup */
 .setup{padding:14px;display:flex;flex-direction:column;gap:14px;overflow:auto}
 .field{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);font-weight:600}
-.field input,.prow input,.prow select{font:500 14px var(--body);color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:8px;min-width:0;width:100%}
+.field input,.field select,.prow input,.prow select{font:500 14px var(--body);color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:8px;min-width:0;width:100%}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .prow{display:grid;grid-template-columns:70px 58px 1fr 70px;gap:6px;align-items:center}
 .prow .pos{font-size:10.5px;color:var(--muted);line-height:1.2}
@@ -171,7 +173,7 @@ th{font-size:10.5px;color:var(--muted);font-weight:600;text-transform:uppercase;
 #team-msg{color:var(--bad)}
 .ldwrap{position:relative}
 .ldmenu{position:absolute;right:0;top:calc(100% + 4px);background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.25);display:flex;flex-direction:column;min-width:150px;overflow:hidden;z-index:5}
-.ldmenu[hidden]{display:none}
+.modeseg[hidden],.ldmenu[hidden],#newteam[hidden],.ytbar[hidden],.rallybar[hidden]{display:none}
 .ldmenu label,.ldmenu button{background:none;border:0;text-align:left;padding:11px 14px;font:600 13px var(--body);color:var(--ink);cursor:pointer}
 .ldmenu label:hover,.ldmenu button:hover{background:var(--surface-2)}
 .ldmenu input{display:none}
@@ -179,6 +181,12 @@ th{font-size:10.5px;color:var(--muted);font-weight:600;text-transform:uppercase;
 .ytbar input{font:500 13px var(--body);color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:7px 8px;min-width:0}
 .ytbar #yturl{flex:1}
 .ytbar #yttime{width:76px;font-variant-numeric:tabular-nums}
+.rallybar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 14px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+.rallybar b{color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rallybar .sp{flex:1}
+.rallybar .rbreak{flex-basis:100%;height:0}
+.rallybar label{display:flex;gap:4px;align-items:center;white-space:nowrap}
+.rallybar .no{color:#c0392b}
 .ytbar a,.feed a{color:var(--navy);font-weight:600;text-decoration:none}
 .sbtn{border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:8px;padding:7px 10px;font:600 12px var(--body);cursor:pointer}
 .prow.r3{grid-template-columns:60px 1fr 76px}
@@ -214,16 +222,17 @@ th{font-size:10.5px;color:var(--muted);font-weight:600;text-transform:uppercase;
 
 <div class="app">
   <div class="top">
-    <h1>Baegu <span class="ver">v1.1.1</span></h1>
+    <h1>Baegu <span class="ver">v1.2.0</span></h1>
     <div class="seg modeseg" id="modeseg"><button data-mode="simple">Simple</button><button data-mode="advanced">Advanced</button></div>
   </div>
   <div class="video" id="video">
     <video id="vid" playsinline controls hidden></video>
     <div id="court"></div>
     <div class="rec"><i></i><span id="clk">0:00</span></div>
-    <div class="vbtns"><div class="ldwrap"><button class="ovbtn" id="ldbtn" aria-haspopup="true" aria-expanded="false">Load video ▾</button><div class="ldmenu" id="ldmenu" hidden><label for="vfile">Video file<input type="file" id="vfile" accept="video/*"></label><button id="ldyt">YouTube link</button></div></div><button class="ovbtn" id="ovbtn" aria-pressed="false">Show rotation</button></div>
+    <div class="vbtns"><div class="ldwrap"><button class="ovbtn" id="ldbtn" aria-haspopup="true" aria-expanded="false">Load video ▾</button><div class="ldmenu" id="ldmenu" hidden><label for="vfile">Video file<input type="file" id="vfile" accept="video/*"></label><button id="ldyt">YouTube link</button><label for="rfile">Rally list (AI)<input type="file" id="rfile" accept=".json,application/json"></label></div></div><button class="ovbtn" id="ovbtn" aria-pressed="false">Show rotation</button></div>
   </div>
   <div class="ytbar" id="ytbar"></div>
+  <div class="rallybar" id="rallybar" hidden></div>
   <div class="screen" id="screen"></div>
   <nav class="tabs" role="tablist">
     <button role="tab" data-tab="team" aria-selected="false">Team</button>
@@ -248,10 +257,19 @@ const MYTEAM=[
 ];
 let ROSTER=MYTEAM.map(p=>({...p})),TEAM={us:'Cougar',them:'National'},LINEUP=[9,22,3,4,13,8];
 try{const sv=JSON.parse(localStorage.getItem('courtside-team')||'null');if(sv&&Array.isArray(sv.roster)&&sv.roster.length>=6&&sv.roster.length<=14){ROSTER=sv.roster;LINEUP=Array.isArray(sv.lineup)&&sv.lineup.length===6?sv.lineup:sv.roster.slice(0,6).map(p=>p.n);if(sv.team)TEAM=sv.team}}catch(e){}
-function saveTeam(){try{localStorage.setItem('courtside-team',JSON.stringify({roster:ROSTER,lineup:LINEUP,team:TEAM}))}catch(e){}}
+/* Saved teams: each "your team" keeps its own roster and starting six. The first one is migrated from the single saved team. */
+var TEAMS=[],ACTIVE='';try{const t=JSON.parse(localStorage.getItem('baegu-teams')||'[]');if(Array.isArray(t))TEAMS=t.filter(x=>x&&x.id&&Array.isArray(x.roster)&&x.roster.length>=6&&Array.isArray(x.lineup)&&x.lineup.length===6);ACTIVE=localStorage.getItem('baegu-team-active')||''}catch(e){}
+if(!TEAMS.length)TEAMS=[{id:'t1',name:TEAM.us,roster:ROSTER,lineup:LINEUP}];
+{const at=TEAMS.find(t=>t.id===ACTIVE)||TEAMS[0];ACTIVE=at.id;ROSTER=at.roster;LINEUP=at.lineup;TEAM.us=at.name}
+function saveTeam(){const at=TEAMS.find(t=>t.id===ACTIVE);if(at){at.name=TEAM.us;at.roster=ROSTER;at.lineup=LINEUP}try{localStorage.setItem('courtside-team',JSON.stringify({roster:ROSTER,lineup:LINEUP,team:TEAM}));localStorage.setItem('baegu-teams',JSON.stringify(TEAMS));localStorage.setItem('baegu-team-active',ACTIVE)}catch(e){}cloudTeams()}
+function useTeam(id){const t=TEAMS.find(x=>x.id===id);if(!t)return;ACTIVE=id;ROSTER=t.roster;LINEUP=t.lineup;TEAM.us=t.name;if(!S.events.length)S.court=LINEUP.slice();saveTeam();addLog('ok','Switched to team '+t.name)}
 let HIST=[];try{const h=JSON.parse(localStorage.getItem('courtside-matches')||'[]');if(Array.isArray(h))HIST=h.filter(m=>m&&Array.isArray(m.events))}catch(e){}
 function snapMatch(){return {id:S.mid,date:S.date,us:TEAM.us,them:TEAM.them,set:S.set,sets:S.sets.slice(),cur:{us:S.us,them:S.them},events:S.events.slice(),roster:ROSTER.slice()}}
-function saveMatch(){if(!S.events.length)return;const m=snapMatch(),i=HIST.findIndex(h=>h.id===S.mid);if(i>=0)HIST[i]=m;else HIST.push(m);HIST=HIST.slice(-40);try{localStorage.setItem('courtside-matches',JSON.stringify(HIST))}catch(e){}}
+/* Backup to Claude: when the page runs as a claude.ai artifact with the db capability, every saved match and the teams are copied there too. */
+var CDB=null;function cloudMatch(m){if(CDB&&m)CDB.doc('matches/m'+m.id).set(JSON.parse(JSON.stringify(m))).catch(()=>{})}
+function cloudTeams(){if(CDB)CDB.doc('teams/all').set(JSON.parse(JSON.stringify({teams:TEAMS,active:ACTIVE}))).catch(()=>{})}
+(async()=>{try{const db=await window.claude?.use?.('db');if(!db)return;CDB=db;HIST.forEach(cloudMatch);cloudTeams()}catch(e){}})();
+function saveMatch(){if(!S.events.length)return;const m=snapMatch(),i=HIST.findIndex(h=>h.id===S.mid);if(i>=0)HIST[i]=m;else HIST.push(m);HIST=HIST.slice(-40);try{localStorage.setItem('courtside-matches',JSON.stringify(HIST))}catch(e){}if(CDB){clearTimeout(saveMatch._t);saveMatch._t=setTimeout(()=>cloudMatch(m),3000)}}
 const byNum=n=>ROSTER.find(p=>p.n===n)||{n,name:'#'+n,pos:''};
 // position p (1..6) in rotation r (0..5)
 const libero=()=>ROSTER.find(p=>p.pos==='L'&&!S.court.includes(p.n));
@@ -305,7 +323,10 @@ const niceDate=s=>{try{return new Date(s+'T12:00:00').toLocaleDateString(undefin
 const S={started:false,askServe:false,mid:Date.now(),date:today(),set:1,sets:[],rSet:'all',confirmEnd:false,yt:null,clockRun:true,tab:'match',reportSrc:'live',court:LINEUP.slice(),events:[],us:0,them:0,r:0,serving:true,step:null,history:[],overlay:false,clock:0,
   log:[{t:'0:00',k:'ok',m:'Match started · video recording'},{t:'0:00',k:'ok',m:'Lineup loaded · rotation 1, we serve'},{t:'0:00',k:'warn',m:'Wifi weak · taps save on phone, sync later'}]};
 let quick=false;
+/* Build flag: the live app (v1.2.0) is Simple only; the v2 beta sets this to false to offer Advanced too. */
+const SIMPLE_ONLY=true;
 S.mode='advanced';try{if(localStorage.getItem('courtside-mode')==='simple')S.mode='simple'}catch(e){}
+if(SIMPLE_ONLY){S.mode='simple';document.getElementById('modeseg').hidden=true}
 const simple=()=>S.mode==='simple';
 function simplePad(){
   const srv=atPos(1,S.r),fresh=S.events.length<=(S.rallyStart||0);
@@ -331,7 +352,7 @@ setInterval(()=>{if(vidOn)S.clock=Math.floor(vid.currentTime);else if(S.clockRun
   const yt=document.getElementById('yttime');if(yt&&document.activeElement!==yt)yt.value=fmt(S.clock);const yo=document.getElementById('ytopen');if(yo)yo.href='https://www.youtube.com/watch?v='+S.yt+'&t='+S.clock+'s'},1000);
 function ytId(u){const m=String(u).match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/live\/|\/embed\/)([\w-]{11})/);return m?m[1]:null}
 function parseT(s){const p=String(s).trim().split(':').map(x=>x===''?NaN:Number(x));if(!p.length||p.length>3||p.some(x=>isNaN(x)||x<0))return null;return p.reduce((a,b)=>a*60+b,0)}
-function ytBar(){const el=document.getElementById('ytbar');el.hidden=S.tab!=='match'||vidOn||(!S.yt&&!S.ytAsk);if(el.hidden)return;
+function ytBar(){const el=document.getElementById('ytbar');el.hidden=S.tab!=='match'||simple()||vidOn||(!S.yt&&!S.ytAsk);if(el.hidden)return;
   if(!S.yt){el.innerHTML=`<input id="yturl" placeholder="Paste a YouTube link" aria-label="YouTube link"><button class="sbtn" id="ytuse">Use</button><button class="sbtn" id="ytcancel" aria-label="Cancel">✕</button>`;return}
   el.innerHTML=`<a href="https://www.youtube.com/watch?v=${S.yt}&t=${S.clock}s" target="_blank" rel="noopener" id="ytopen">Open YouTube ↗</a><span style="margin-left:auto">Time</span><input id="yttime" value="${fmt(S.clock)}" aria-label="Video time, minutes and seconds"><button class="sbtn" id="ytplay">${S.clockRun?'Pause':'Play'}</button><button class="sbtn" id="ytclear" aria-label="Remove YouTube link">✕</button>`}
 
@@ -341,7 +362,7 @@ function addLog(k,m){S.log.unshift({t:fmt(S.clock),k,m})}
 function record(e){
   S.history.push({side:S.side,us:S.us,them:S.them,r:S.r,serving:S.serving,served:S.served,rs:S.rallyStart||0,n:S.events.length,logN:S.log.length});
   if(e.skill==='serve')S.served=true;
-  if((e.skill==='serve'&&e.result==='in')||(e.skill==='attack'&&e.result==='in play'))S.side='them';
+  if((e.skill==='serve'&&e.result==='in')||(e.skill==='attack'&&(e.result==='in play'||e.result==='freeball')))S.side='them';
   if(e.skill==='oppatk'&&(e.result==='freeball'||e.result==='dug'))S.side='us';
   S.confirmEnd=false;S.confirmEndM=false;e.t=S.clock;e.rot=S.r;e.serving=S.serving;e.set=S.set;S.events.push(e);
   addLog('ok','Tap saved · '+describe(e));
@@ -388,13 +409,13 @@ function courtSVG(){
   // top-down court, our side at bottom. positions: front 4 3 2, back 5 6 1
   const P={4:[90,108],3:[160,108],2:[230,108],5:[90,142],6:[160,142],1:[230,142]};
   let dots='';
-  if(S.overlay){
+  if(S.overlay||simple()){
     for(const k of [1,2,3,4,5,6]){
       const pl=atPos(k,S.r),[x,y]=P[k],srv=k===1&&S.serving;
       dots+=`<g><circle cx="${x}" cy="${y}" r="13" fill="${srv?'#E9963F':pl.pos==='L'?'#A9CFF0':'#1E4A72'}" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="11" font-weight="700" fill="${pl.pos==='L'?'#0F2D47':'#fff'}" font-family="Inter,sans-serif">${pl.n}</text><text x="${x+20}" y="${y+3}" text-anchor="start" font-size="8" fill="#fff" font-family="Inter,sans-serif">${pl.pos}</text></g>`;
     }
   }
-  if(vidOn)return S.overlay?`<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid meet"><g transform="translate(-22,-22) scale(.6)"><rect x="50" y="86" width="220" height="94" rx="6" fill="rgba(0,0,0,.6)"/><line x1="50" y1="92" x2="270" y2="92" stroke="#fff" stroke-width="3"/>${dots}</g></svg>`:'';
+  if(vidOn&&!simple())return S.overlay?`<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid meet"><g transform="translate(-22,-22) scale(.6)"><rect x="50" y="86" width="220" height="94" rx="6" fill="rgba(0,0,0,.6)"/><line x1="50" y1="92" x2="270" y2="92" stroke="#fff" stroke-width="3"/>${dots}</g></svg>`:'';
   return `<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-label="Court view">
   <rect width="320" height="180" fill="#20303c"/>
   <rect x="50" y="14" width="220" height="166" fill="#C99A5B"/>
@@ -403,14 +424,26 @@ function courtSVG(){
   <line x1="50" y1="70" x2="270" y2="70" stroke="#fff" stroke-width="1.2" opacity=".8"/>
   <line x1="50" y1="114" x2="270" y2="114" stroke="#fff" stroke-width="1.2" opacity=".8"/>
   <text x="160" y="40" text-anchor="middle" font-size="10" fill="#fff" opacity=".7" font-family="Inter,sans-serif">OPPONENT</text>
-  ${S.overlay?'':'<text x="160" y="150" text-anchor="middle" font-size="10" fill="#fff" opacity=".7" font-family="Inter,sans-serif">'+(S.yt?'WATCHING ON YOUTUBE':'VIDEO PREVIEW')+'</text>'}
+  ${S.overlay||simple()?'':'<text x="160" y="150" text-anchor="middle" font-size="10" fill="#fff" opacity=".7" font-family="Inter,sans-serif">'+(S.yt?'WATCHING ON YOUTUBE':'VIDEO PREVIEW')+'</text>'}
   ${dots}</svg>`;
 }
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function updateVideo(){document.getElementById('court').innerHTML=courtSVG();const b=document.getElementById('ovbtn');b.setAttribute('aria-pressed',S.overlay);b.textContent=(S.overlay?'Hide':'Show')+' rotation'}
 function onCourt(){return [4,3,2,5,6,1].map(k=>atPos(k,S.r))}
-function playerButtons(attr){
-  return `<div class="grid g3">${onCourt().map(p=>`<button class="btn num${p.pos==='L'?' lib':''}" ${attr||'data-player'}="${p.n}"><b>#${p.n}</b><small>${esc(p.name)} · ${p.pos}</small></button>`).join('')}</div>`;
+/* System view for attack, ball handling and ref violation: front row OH, MB, S or OPP (whichever is front); back row L (or the serving MB), OH, S or OPP (whichever is back).
+   Pass and Sub keep the true rotation from onCourt(). */
+function systemCourt(){
+  const front=[4,3,2].map(k=>atPos(k,S.r)),back=[5,6,1].map(k=>atPos(k,S.r)),all=front.concat(back),used=new Set(),slot=Array(6).fill(null);
+  const take=(i,cands)=>{const p=cands.find(x=>x&&!used.has(x.n));if(p){slot[i]=p;used.add(p.n)}};
+  const role=(list,r)=>list.filter(p=>p.pos===r);
+  const so=list=>list.filter(p=>p.pos==='S'||p.pos==='OPP');
+  take(0,role(front,'OH').concat(role(all,'OH')));take(1,role(front,'MB').concat(role(all,'MB')));take(2,so(front).concat(so(all)));
+  take(3,role(all,'L').concat(role(back,'MB'),role(all,'MB')));take(4,role(all,'OH'));take(5,so(back).concat(so(all)));
+  const rest=all.filter(p=>!used.has(p.n));for(let i=0;i<6;i++)if(!slot[i])slot[i]=rest.shift();
+  return slot;
+}
+function playerButtons(attr,sys){
+  return `<div class="grid g3">${(sys?systemCourt():onCourt()).map(p=>`<button class="btn num${p.pos==='L'?' lib':''}" ${attr||'data-player'}="${p.n}"><b>#${p.n}</b><small>${esc(p.name)} · ${p.pos}</small></button>`).join('')}</div>`;
 }
 function padHTML(){
   const st=S.step;
@@ -439,9 +472,9 @@ function padHTML(){
   }
   if(st.skill==='oppatk'){
     const who='<b>'+esc(TEAM.them)+' attack</b>';
-    if(st.loc===undefined)return head(who+' · from where?')+`<div class="grid g4">${['Left','Middle','Right'].map(v=>`<button class="btn big" data-oloc="${v}">${v}</button>`).join('')}<button class="btn skip" data-oloc="">Skip</button></div>`;
+    if(st.loc===undefined)return head(who+' · from where?')+`<div class="grid g4">${['Left','Middle','Right'].map(v=>`<button class="btn big" data-oloc="${v}">${v}</button>`).join('')}<button class="btn skip" data-oloc="">Skip</button></div>${simple()?'':`<div class="grid" style="margin-top:8px"><button class="btn big" data-ores="freeball">Freeball<small>easy ball to us</small></button></div>`}`;
     if(simple())return head(who+(st.loc?' · '+st.loc:'')+' · result?')+`<div class="grid g2"><button class="btn big bad" data-ores="kill">Kill<small>point to them</small></button><button class="btn big good" data-ores="error">Error<small>point to us</small></button></div>`;
-    return head(who+(st.loc?' · '+st.loc:'')+' · result?')+`<div class="grid g2"><button class="btn big bad" data-ores="kill">Kill<small>point to them</small></button><button class="btn big good" data-ores="error">Error<small>point to us</small></button><button class="btn big" data-ores="freeball">Freeball<small>easy ball to us</small></button><button class="btn big" data-ores="dug">Dug<small>we kept it alive</small></button></div>`;
+    return head(who+(st.loc?' · '+st.loc:'')+' · result?')+`<div class="grid g2"><button class="btn big bad" data-ores="kill">Kill<small>point to them</small></button><button class="btn big good" data-ores="error">Error<small>point to us</small></button><button class="btn big" data-ores="dug">Dug<small>we kept it alive</small></button></div>`;
   }
   if(st.skill==='oppserve'){
     return head('<b>'+esc(TEAM.them)+' serve</b> · result?')+`<div class="grid g3">
@@ -459,9 +492,9 @@ function padHTML(){
     return head('<b>Other error</b> · what kind?')+`<div class="grid g2"><button class="btn big bad" data-kind="bh">Ball handling<small>double, lift, carry</small></button><button class="btn big bad" data-kind="vio">Violation<small>net, foot fault, rotation</small></button></div>`;
   }
   if(st.skill==='fault'){
-    return head('<b>'+(st.kind==='bh'?'Ball handling':'Violation')+'</b> · who?')+playerButtons()+`<button class="btn skip sent" data-player="0" style="min-height:44px">Team / not sure</button>`;
+    return head('<b>'+(st.kind==='bh'?'Ball handling':'Violation')+'</b> · who?')+playerButtons(0,true)+`<button class="btn skip sent" data-player="0" style="min-height:44px">Team / not sure</button>`;
   }
-  if(!st.player){return head('<b>'+st.skill[0].toUpperCase()+st.skill.slice(1)+'</b> · who?')+playerButtons()}
+  if(!st.player){return head('<b>'+st.skill[0].toUpperCase()+st.skill.slice(1)+'</b> · who?')+playerButtons(0,st.skill==='attack'||st.skill==='block')}
   if(st.skill==='pass'){
     return head('Pass · <b>#'+st.player+'</b> · rating?')+`<div class="grid g4">${[0,1,2,3].map(v=>`<button class="btn big ${v===3?'good':v===0?'bad':''}" data-rating="${v}">${v}</button>`).join('')}</div>
     <p class="note">0 = aced, point to them · 1 = setter can't run a middle · 2 = some options · 3 = perfect</p>`;
@@ -471,11 +504,8 @@ function padHTML(){
   }
   if(st.skill==='attack'){
     const so='Attack · <b>#'+st.player+'</b>';
-    if(simple())return head(so+' · result?')+`<div class="grid g2"><button class="btn big good" data-res="kill">Kill<small>point to us</small></button><button class="btn big bad" data-res="error">Error<small>point to them</small></button></div>`;
-    if(!quick&&st.shot===undefined){
-      return head(so+(st.setLoc?' · '+st.setLoc:'')+' · which shot?')+`<div class="grid g4">${['Line','Cross','Tip'].map(v=>`<button class="btn" data-shot="${v}">${v}</button>`).join('')}<button class="btn skip" data-shot="">Skip</button></div>`;
-    }
-    return head(so+(st.setLoc?' · '+st.setLoc:'')+(st.shot?' · '+st.shot:'')+' · result?')+`<div class="grid g4"><button class="btn big good" data-res="kill">Kill</button><button class="btn big" data-res="in play">In play</button><button class="btn big bad" data-res="blocked">Blocked</button><button class="btn big bad" data-res="error">Error</button></div><p class="note">Blocked = stuffed by their block for a point. It counts as an attack error.</p>`;
+    if(st.kill)return head(so+' · <b>Kill</b> · which shot?')+`<div class="grid g4">${['Line','Cross','Tip'].map(v=>`<button class="btn big" data-shot="${v}">${v}</button>`).join('')}<button class="btn skip" data-shot="">Skip</button></div>`;
+    return head(so+' · result?')+`<div class="grid g3"><button class="btn big good" data-res="kill">Kill<small>point to us</small></button><button class="btn big" data-res="in play">In play<small>they dig it</small></button><button class="btn big" data-res="freeball">Freeball<small>easy ball over</small></button><button class="btn big bad" data-res="blocked">Blocked<small>point to them</small></button><button class="btn big" data-res="recycle">Recycle<small>back to our side</small></button><button class="btn big bad" data-res="error">Error<small>point to them</small></button></div><p class="note">Recycle = their block or a tool sends it back to us, so we attack again. Line, Cross or Tip is asked only after a Kill.</p>`;
   }
 }
 function matchView(){
@@ -497,7 +527,7 @@ function matchView(){
   <div class="pad${S.started?'':' locked'}">
     ${padHTML()}
     <div class="undo"><span class="lbl">Last taps</span>${S.history.length?'<button class="link" data-act="undo">Undo last</button>':''}</div>
-    <ul class="feed">${recent.length?recent.map(e=>`<li><b>${e.skill==='rally'?(e.pt||describe(e)):describe(e)+(e.pt?' → '+e.pt:'')}</b>${S.yt?`<a href="https://www.youtube.com/watch?v=${S.yt}&t=${Math.max(0,e.t-5)}s" target="_blank" rel="noopener">clip ${fmt(e.t)} ↗</a>`:`<span>clip ${fmt(e.t)}</span>`}</li>`).join(''):'<li>No taps yet. Try Serve, then Ace.</li>'}</ul>
+    <ul class="feed">${recent.length?recent.map(e=>`<li><b>${e.skill==='rally'?(e.pt||describe(e)):describe(e)+(e.pt?' → '+e.pt:'')}</b>${S.yt?`<a href="https://www.youtube.com/watch?v=${S.yt}&t=${Math.max(0,e.t-5)}s" target="_blank" rel="noopener">clip ${fmt(e.t)} ↗</a>`:(vidOn?`<button class="cliplink" data-seek="${Math.max(0,e.t-5)}">▶ clip ${fmt(e.t)}</button>`:`<span>clip ${fmt(e.t)}</span>`)}</li>`).join(''):'<li>No taps yet. Try Serve, then Ace.</li>'}</ul>
     <div class="points">
       <button class="btn big good" data-act="won">Point us</button>
       <button class="btn big bad" data-act="lost">Point them</button>
@@ -518,7 +548,7 @@ function stats(ev,roster){
     if(e.skill==='oppserve'){os++;if(e.result!=='error')osIn++;if(e.result==='ace')oace++;if(e.result==='error')oerr++}
     if(e.skill==='serve'){srv++;p.srv++;if(e.result!=='error'){srvIn++;p.srvIn++}if(e.result==='ace')p.ace++;else if(e.result==='error'){se++;p.srvErr++}}
     if(e.skill==='pass'){p.pass++;p.passSum+=e.rating;if(e.aced){p.aced=(p.aced||0)+1;oace++}}
-    if(e.skill==='attack'){p.ta++;if(e.result==='kill'){p.k++;ak++}if(e.result==='error'||e.result==='blocked'){p.ae++;ae++}if(e.result==='blocked')p.abl=(p.abl||0)+1;if(e.shot&&shots[e.shot]){shots[e.shot].a++;if(e.result==='kill')shots[e.shot].k++}}
+    if(e.skill==='attack'&&e.result==='freeball'){p.fb=(p.fb||0)+1}else if(e.skill==='attack'){p.ta++;if(e.result==='kill'){p.k++;ak++}if(e.result==='error'||e.result==='blocked'){p.ae++;ae++}if(e.result==='blocked')p.abl=(p.abl||0)+1;if(e.shot&&shots[e.shot]){shots[e.shot].a++;if(e.result==='kill')shots[e.shot].k++}}
     if(e.skill==='block'){if(e.result==='kill'){p.bk++;bk++}else if(e.result==='touch'){p.bt++}else{p.be++;be++}}
     if(e.skill==='fault'){if(e.kind==='bh')bh++;else vio++;p.fe=(p.fe||0)+1}
     if(e.skill==='rally'){const x=R[e.rot];if(e.serving){x.bp++;if(e.won)x.bpW++}else{x.so++;if(e.won)x.soW++}}
@@ -543,6 +573,7 @@ function reportView(){
   const ro=m?m.roster:DEF;const s=stats(src,ro);const THEM=m?m.them:'Opponent';
   const weakest=s.R.map((x,i)=>({i,v:x.so?x.soW/x.so:1})).sort((a,b)=>a.v-b.v)[0].i;
   const anyRot=s.R.some(x=>x.so||x.bp);
+  const sm=simple();/* Simple mode report hides stats the Simple pad never records: blocked attacks, shots, freeballs, digs */
   screen.innerHTML=`<div class="rep">
     <div class="rsel"><label>Match${msel}</label><label>Set${ssel}</label></div>
     ${mline}${setBtns}
@@ -563,9 +594,9 @@ function reportView(){
         <div class="bar bp"><i style="width:${x.bp?x.bpW/x.bp*100:0}%"></i><span>${pct(x.bpW,x.bp)} · ${x.bpW}/${x.bp}</span></div></div></div>`).join('')}</div>
     </section>
     <section><h2>${esc(THEM)} serving</h2><p class="note">Their serve errors (free points for us): <b>${s.oerr}</b></p>${s.oace?`<p class="note">${s.oace} serve ace${s.oace>1?'s':''} against us. Who was aced:</p><div class="tbl"><table><thead><tr><th>Player</th><th>Aced</th><th>Passes</th><th>Pass avg</th></tr></thead><tbody>${ro.filter(p=>s.P[p.n].aced).sort((a,b)=>s.P[b.n].aced-s.P[a.n].aced).map(p=>{const x=s.P[p.n];return `<tr><td>#${p.n} ${esc(p.name)}</td><td>${x.aced}</td><td>${x.pass}</td><td>${(x.passSum/x.pass).toFixed(2)}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="note">No aces against us yet. When they ace us, tap Pass, the player, then Aced. When they miss a serve, tap Serve error.</p>'}</section>
-    <section><h2>${esc(THEM)} attacking</h2>${s.oa.n?`<p class="note">${s.oa.n} attacks tracked · ${s.oa.fb} freeballs · ${s.oa.dug} dug by us</p><div class="tbl"><table><thead><tr><th>From</th><th>Kills</th><th>Errors</th></tr></thead><tbody>${['Left','Middle','Right','Unknown'].filter(k=>k!=='Unknown'||s.oa.Unknown.k+s.oa.Unknown.e).map(k=>`<tr><td>${k==='Unknown'?'Not marked':k}</td><td>${s.oa[k].k}</td><td>${s.oa[k].e}</td></tr>`).join('')}</tbody></table></div>`:'<p class="note">When the ball is on their side, tap Their attack to track where their kills and errors come from.</p>'}</section>
-    <section><h2>Attacks by shot</h2><div class="tbl"><table><thead><tr><th>Shot</th><th>Attempts</th><th>Kills</th><th>Kill %</th></tr></thead>
-      <tbody>${Object.entries(s.shots).map(([k,v])=>`<tr><td>${k}</td><td>${v.a}</td><td>${v.k}</td><td>${pct(v.k,v.a)}</td></tr>`).join('')}</tbody></table></div></section>
+    <section><h2>${esc(THEM)} attacking</h2>${s.oa.n?`<p class="note">${s.oa.n} attacks tracked${sm?'':` · ${s.oa.fb} freeballs · ${s.oa.dug} dug by us`}</p><div class="tbl"><table><thead><tr><th>From</th><th>Kills</th><th>Errors</th></tr></thead><tbody>${['Left','Middle','Right','Unknown'].filter(k=>k!=='Unknown'||s.oa.Unknown.k+s.oa.Unknown.e).map(k=>`<tr><td>${k==='Unknown'?'Not marked':k}</td><td>${s.oa[k].k}</td><td>${s.oa[k].e}</td></tr>`).join('')}</tbody></table></div>`:'<p class="note">When the ball is on their side, tap Their attack to track where their kills and errors come from.</p>'}</section>
+    ${(()=>{const tk=Object.values(s.shots).reduce((a,v)=>a+v.k,0);return `<section><h2>Kills by shot</h2><div class="tbl"><table><thead><tr><th>Shot</th><th>Kills</th><th>Share</th></tr></thead>
+      <tbody>${Object.entries(s.shots).map(([k,v])=>`<tr><td>${k}</td><td>${v.k}</td><td>${pct(v.k,tk)}</td></tr>`).join('')}</tbody></table></div>${tk?'':'<p class="note">After each Kill, tap Line, Cross or Tip to fill this in.</p>'}</section>`})()}
     ${errorSection(s)}
   </div>`;
 }
@@ -618,7 +649,8 @@ function teamView(){
   const posOpts=['S','OH','MB','OPP','DS','L'],where=['Right back','Right front','Middle front','Left front','Left back','Middle back'];
   const rows=[];for(let i=0;i<14;i++)rows.push(ROSTER[i]||{n:'',name:'',pos:'OH'});
   screen.innerHTML=`<div class="setup">
-    <div class="two"><label class="field">Your team<input id="t-us" value="${esc(TEAM.us)}" maxlength="20"></label><label class="field">Opponent<input id="t-them" value="${esc(TEAM.them)}" maxlength="20"></label></div>
+    <div class="two"><label class="field">Your team<select id="t-us" aria-label="Your team">${TEAMS.map(t=>`<option value="${esc(t.id)}"${t.id===ACTIVE?' selected':''}>${esc(t.name)}</option>`).join('')}<option value="__new">+ Add new team</option></select></label><label class="field">Opponent<input id="t-them" value="${esc(TEAM.them)}" maxlength="20"></label></div>
+    <div class="two" id="newteam" hidden><label class="field">New team name<input id="nt-name" maxlength="20" placeholder="e.g. Cougar 16U"></label><div class="field" style="justify-content:flex-end;gap:6px"><button class="btn hot" data-act="nt-create" style="min-height:40px">Create team</button><button class="btn skip" data-act="nt-cancel" style="min-height:36px">Cancel</button></div></div>
     <h2>Roster</h2><p class="note">Up to 14 players. Leave unused rows blank. Saved on this device.</p>
     <div class="prow r3 hdr"><span>Jersey</span><span>Name</span><span>Role</span></div>
     ${rows.map((p,i)=>`<div class="prow r3"><input id="n${i}" inputmode="numeric" maxlength="2" placeholder="#" value="${p.n}" aria-label="Jersey number, player ${i+1}"><input id="nm${i}" maxlength="14" placeholder="Name" value="${esc(p.name)}" aria-label="Name, player ${i+1}"><select id="ps${i}" aria-label="Role, player ${i+1}">${posOpts.map(o=>`<option${o===p.pos?' selected':''}>${o}</option>`).join('')}</select></div>`).join('')}
@@ -633,7 +665,8 @@ function teamView(){
 function render(){
   document.getElementById('serveModal')?.remove();
   document.getElementById('video').hidden=S.tab!=='match';
-  ytBar();
+  document.getElementById('video').classList.toggle('simplev',simple());if(simple()&&vidOn)vid.pause();
+  ytBar();rallyBar();
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===S.tab));
   saveMatch();
   if(S.tab==='match'){matchView();if(S.askServe)document.body.insertAdjacentHTML('beforeend',`<div class="modal" id="serveModal" role="dialog" aria-label="Who serves first"><div class="box"><h3>Who serves first?</h3><div class="grid"><button class="btn" data-mfirst="us">${esc(TEAM.us)}</button><button class="btn" data-mfirst="them">${esc(TEAM.them)}</button></div><button class="link" data-mfirst="cancel">Cancel</button></div></div>`)}else if(S.tab==='report')reportView();else if(S.tab==='team')teamView();else logView();
@@ -642,6 +675,11 @@ function render(){
 /* ---------- events ---------- */
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.tab=b.dataset.tab;render()});
 screen.addEventListener('change',e=>{if(e.target.id==='r-match'){const v=e.target.value;S.reportSrc=v==='live'||v==='sample'?v:Number(v.slice(1));S.rSet='all';render();return}if(e.target.id==='r-set'){S.rSet=e.target.value==='all'?'all':Number(e.target.value);render();return}if(e.target.id!=='mdate')return;if(!e.target.value){e.target.value=S.date;return}S.date=e.target.value;addLog('ok','Match date set · '+S.date);toast('Date: '+niceDate(S.date))});
+screen.addEventListener('change',e=>{if(e.target.id!=='t-us')return;const v=e.target.value;if(v==='__new'){document.getElementById('newteam').hidden=false;const n=document.getElementById('nt-name');n.value='';n.focus();return}if(S.events.length&&S.started){toast('End this match before switching teams');e.target.value=ACTIVE;return}useTeam(v);toast('Team: '+TEAM.us);render()});
+screen.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;
+  if(b.dataset.act==='nt-cancel'){document.getElementById('newteam').hidden=true;document.getElementById('t-us').value=ACTIVE}
+  if(b.dataset.act==='nt-create'){const nm=document.getElementById('nt-name').value.trim();if(!nm){toast('Type a team name');return}if(TEAMS.some(t=>t.name.toLowerCase()===nm.toLowerCase())){toast('You already have a team called '+nm);return}if(S.events.length&&S.started){toast('End this match first');return}
+    const ro=['S','OH','MB','OPP','OH','MB'].map((r,i)=>({n:i+1,name:'Player '+(i+1),pos:r}));const t={id:'t'+Date.now(),name:nm,roster:ro,lineup:[1,2,3,4,5,6]};TEAMS.push(t);useTeam(t.id);toast('Created '+nm+'. Enter the roster, then Save team');render()}});
 screen.addEventListener('input',e=>{if(e.target.id==='t-us'||e.target.id==='t-them'){const b=document.getElementById(e.target.id==='t-us'?'fs-us':'fs-them');if(b)b.textContent=e.target.value.trim()||(e.target.id==='t-us'?'Us':'Opponent')}});
 screen.addEventListener('input',e=>{if(S.tab!=='team'||!/^(n|nm)\d+$/.test(e.target.id))return;const ro=readRoster();for(let i=0;i<6;i++){const s=document.getElementById('st'+i),v=Number(s.value);s.innerHTML=starterOpts(ro,v)}});
 const ytbar=document.getElementById('ytbar');
@@ -660,8 +698,26 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-mfirst]');
 document.getElementById('ldyt').addEventListener('click',()=>{menu(false);if(vidOn){vid.pause();vid.hidden=true;vidOn=false;updateVideo()}S.ytAsk=true;ytBar();const u=document.getElementById('yturl');if(u)u.focus()});
 ytbar.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='yturl')ytUse();if(e.key==='Enter'&&e.target.id==='yttime')e.target.blur()});
 ytbar.addEventListener('change',e=>{if(e.target.id!=='yttime')return;const t=parseT(e.target.value);if(t===null){toast('Use minutes:seconds, like 12:04');e.target.value=fmt(S.clock);return}S.clock=t;document.getElementById('clk').textContent=fmt(t)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-seek]');if(!b||!vidOn)return;vid.currentTime=+b.dataset.seek;vid.play().catch(()=>{});addLog('ok','Jumped to clip '+fmt(+b.dataset.seek))});
+
+/* v2: AI rally list. A JSON file {match, rallies:[{s,e}]} made by the rally finder; jump rally to rally, skip dead time, mark false rallies. */
+var RL=null;try{const r=JSON.parse(localStorage.getItem('baegu-rallies')||'null');if(r&&Array.isArray(r.rallies))RL=r}catch(e){}
+function saveRL(){try{localStorage.setItem('baegu-rallies',JSON.stringify(RL))}catch(e){}}
+function rallyBar(){const el=document.getElementById('rallybar');el.hidden=!RL||!vidOn||S.tab!=='match'||simple();if(el.hidden)return;
+  const R=RL.rallies,r=R[RL.i]||R[0],live=R.filter(x=>x.ok!==false).length;
+  el.innerHTML=`<b>Rally ${RL.i+1} / ${R.length}</b><span>${fmt(Math.round(r.s))}–${fmt(Math.round(r.e))}${r.ok===false?' · <span class="no">not a rally</span>':''}</span><span class="sp"></span><label><input type="checkbox" id="rskip" ${RL.skip?'checked':''}>Skip dead time</label><span class="rbreak"></span><button class="sbtn" id="rprev" aria-label="Previous rally">◀</button><button class="sbtn" id="rplay">Play rally</button><button class="sbtn" id="rnext" aria-label="Next rally">▶</button><button class="sbtn" id="rno">${r.ok===false?'Undo':'Not a rally'}</button><button class="sbtn" id="rclear" aria-label="Remove rally list">✕</button>`}
+function rallyGo(i,play=true){if(!RL)return;const R=RL.rallies;i=Math.max(0,Math.min(R.length-1,i));RL.i=i;saveRL();vid.currentTime=Math.max(0,R[i].s-2);if(play)vid.play().catch(()=>{});rallyBar()}
+function rallyStep(d){if(!RL)return;const R=RL.rallies;let i=RL.i+d;while(i>=0&&i<R.length&&R[i].ok===false)i+=d;if(i<0||i>=R.length){toast(d>0?'Last rally':'First rally');return}rallyGo(i)}
+document.getElementById('rallybar').addEventListener('click',e=>{const id=e.target.id;if(id==='rprev')rallyStep(-1);if(id==='rnext')rallyStep(1);if(id==='rplay')rallyGo(RL.i);
+  if(id==='rno'){const r=RL.rallies[RL.i];r.ok=r.ok===false?null:false;saveRL();addLog('ok',(r.ok===false?'Marked not a rally ':'Rally restored ')+fmt(Math.round(r.s)));if(r.ok===false)rallyStep(1);else rallyBar()}
+  if(id==='rclear'){RL=null;try{localStorage.removeItem('baegu-rallies')}catch(e){}rallyBar()}});
+document.getElementById('rallybar').addEventListener('change',e=>{if(e.target.id==='rskip'){RL.skip=e.target.checked;saveRL()}});
+document.getElementById('rfile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;menu(false);f.text().then(t=>{const d=JSON.parse(t);if(!d||!Array.isArray(d.rallies)||!d.rallies.length)throw 0;
+  RL={match:String(d.match||f.name),rallies:d.rallies.map(r=>({s:+r.s,e:+r.e,ok:null})).filter(r=>r.e>r.s).sort((a,b)=>a.s-b.s),i:0,skip:true};saveRL();addLog('ok','Rally list loaded · '+RL.rallies.length+' rallies');toast(RL.rallies.length+' rallies loaded'+(vidOn?'':'. Now load the video'));if(vidOn)rallyGo(0,false);else rallyBar()}).catch(()=>{toast('That is not a Baegu rally list');addLog('err','Rally list could not be read')});e.target.value=''});
+vid.addEventListener('timeupdate',()=>{if(!RL)return;const R=RL.rallies,t=vid.currentTime;let j=R.findIndex(x=>x.ok!==false&&x.e+3>=t);if(j<0)return;
+  if(RL.skip&&!vid.paused&&R[j].s-2>t+1)vid.currentTime=R[j].s-2;if(j!==RL.i){RL.i=j;saveRL();rallyBar()}});
 document.getElementById('ovbtn').addEventListener('click',()=>{S.overlay=!S.overlay;updateVideo()});
-document.getElementById('vfile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;menu(false);S.yt=null;S.ytAsk=false;vid.src=URL.createObjectURL(f);vid.hidden=false;vidOn=true;S.clock=0;addLog('ok','Video loaded · '+f.name);toast('Video loaded');updateVideo();ytBar()});
+document.getElementById('vfile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;menu(false);S.yt=null;S.ytAsk=false;vid.src=URL.createObjectURL(f);vid.hidden=false;vidOn=true;S.clock=0;addLog('ok','Video loaded · '+f.name);toast('Video loaded');updateVideo();ytBar();if(RL)rallyGo(RL.i||0,false)});
 vid.addEventListener('error',()=>{if(!vidOn)return;vidOn=false;vid.hidden=true;addLog('err','Video could not play · try an MP4 file');toast('That video format did not play');updateVideo()});
 vid.addEventListener('timeupdate',()=>{S.clock=Math.floor(vid.currentTime);document.getElementById('clk').textContent=fmt(S.clock)});
 const modeseg=document.getElementById('modeseg');
@@ -694,7 +750,7 @@ screen.addEventListener('click',e=>{
       ro.push({n,name:nm||('Player '+(i+1)),pos:document.getElementById('ps'+i).value})}
     if(ro.length<6){msg.textContent='Enter at least 6 players.';return}
     const lu=[];for(let i=0;i<6;i++){const v=Number(document.getElementById('st'+i).value);if(!ro.some(p=>p.n===v)){msg.textContent='Pick a starter for P'+(i+1)+'.';return}if(lu.includes(v)){msg.textContent='#'+v+' is picked as a starter twice.';return}lu.push(v)}
-    ROSTER=ro;LINEUP=lu;if(!S.events.length||S.court.some(n=>!ro.some(p=>p.n===n)))S.court=lu.slice();TEAM={us:document.getElementById('t-us').value.trim()||'Us',them:document.getElementById('t-them').value.trim()||'Opponent'};saveTeam();
+    ROSTER=ro;LINEUP=lu;if(!S.events.length||S.court.some(n=>!ro.some(p=>p.n===n)))S.court=lu.slice();TEAM={us:TEAM.us||'Us',them:document.getElementById('t-them').value.trim()||'Opponent'};saveTeam();
     addLog('ok','Team saved · '+ro.map(p=>'#'+p.n).join(' '));
     if(d.act==='new-match'){saveMatch();Object.assign(S,{started:false,mid:Date.now(),setLineup:LINEUP.slice(),date:today(),set:1,sets:[],rSet:'all',confirmEnd:false,setFirst:undefined,clock:(vidOn||S.yt)?S.clock:0,court:LINEUP.slice(),events:[],us:0,them:0,r:0,serving:S.firstServe!=='them',step:null,history:[],reportSrc:'live',tab:'match'});addLog('ok','New match started · '+(S.serving?'we serve':'they serve'));toast('New match ready');render();return}
     toast('Team saved');render();return}
@@ -719,8 +775,9 @@ screen.addEventListener('click',e=>{
   if(d.kind){st.kind=d.kind;render();return}
   if(d.player!==undefined){st.player=Number(d.player);if(st.skill==='fault'){record({skill:'fault',kind:st.kind,player:st.player||null});return}if(st.skill==='block'){record({skill:'block',player:st.player,result:'kill'});return}render();return}
   if(d.set!==undefined){st.setLoc=d.set||null;render();return}
-  if(d.shot!==undefined){st.shot=d.shot||null;render();return}
+  if(d.shot!==undefined){if(st.skill==='attack'&&st.kill){const ev={skill:'attack',player:st.player,result:'kill'};if(d.shot)ev.shot=d.shot;if(st.setLoc)ev.setLoc=st.setLoc;record(ev);return}st.shot=d.shot||null;render();return}
   if(d.rating!==undefined){const rv=Number(d.rating);record(rv===0?{skill:'pass',player:st.player,rating:0,aced:true}:{skill:'pass',player:st.player,rating:rv});return}
+  if(d.res&&st.skill==='attack'&&d.res==='kill'&&!quick&&!st.kill){st.kill=true;render();return}
   if(d.res){const ev={skill:st.skill,player:st.player,result:d.res};if(st.skill==='attack'){if(st.setLoc)ev.setLoc=st.setLoc;if(st.shot)ev.shot=st.shot}record(ev)}
 });
 render();

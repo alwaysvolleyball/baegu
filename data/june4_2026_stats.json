@@ -1,0 +1,1554 @@
+{
+  "cur": {
+    "them": 21,
+    "us": 25
+  },
+  "date": "2026-12-01",
+  "events": [
+    {
+      "player": 22,
+      "rating": 1,
+      "rot": 0,
+      "serving": false,
+      "set": 1,
+      "skill": "pass",
+      "t": 189
+    },
+    {
+      "player": 3,
+      "result": "in play",
+      "rot": 0,
+      "serving": false,
+      "set": 1,
+      "shot": "Tip",
+      "skill": "attack",
+      "t": 196
+    },
+    {
+      "loc": null,
+      "result": "freeball",
+      "rot": 0,
+      "serving": false,
+      "set": 1,
+      "skill": "oppatk",
+      "t": 210
+    },
+    {
+      "player": 22,
+      "pt": "point us · 1–0",
+      "result": "kill",
+      "rot": 0,
+      "serving": false,
+      "set": 1,
+      "shot": "Cross",
+      "skill": "attack",
+      "t": 218
+    },
+    {
+      "auto": true,
+      "rot": 0,
+      "serving": false,
+      "set": 1,
+      "skill": "rally",
+      "t": 218,
+      "won": true
+    },
+    {
+      "player": 22,
+      "result": "in",
+      "rot": 1,
+      "serving": true,
+      "set": 1,
+      "skill": "serve",
+      "t": 220
+    },
+    {
+      "loc": "Middle",
+      "result": "dug",
+      "rot": 1,
+      "serving": true,
+      "set": 1,
+      "skill": "oppatk",
+      "t": 225
+    },
+    {
+      "player": 13,
+      "pt": "point us · 2–0",
+      "result": "kill",
+      "rot": 1,
+      "serving": true,
+      "set": 1,
+      "shot": "Cross",
+      "skill": "attack",
+      "t": 230
+    },
+    {
+      "auto": true,
+      "rot": 1,
+      "serving": true,
+      "set": 1,
+      "skill": "rally",
+      "t": 230,
+      "won": true
+    },
+    {
+      "player": 22,
+      "pt": "point them · 2–1",
+      "result": "error",
+      "rot": 1,
+      "serving": true,
+      "set": 1,
+      "skill": "serve",
+      "t": 246
+    },
+    {
+      "auto": true,
+      "rot": 1,
+      "serving": true,
+      "set": 1,
+      "skill": "rally",
+      "t": 246,
+      "won": false
+    },
+    {
+      "pt": "point us · 3–1",
+      "result": "error",
+      "rot": 1,
+      "serving": false,
+      "set": 1,
+      "skill": "oppserve",
+      "t": 259
+    },
+    {
+      "auto": true,
+      "rot": 1,
+      "serving": false,
+      "set": 1,
+      "skill": "rally",
+      "t": 259,
+      "won": true
+    },
+    {
+      "player": 3,
+      "result": "in",
+      "rot": 2,
+      "serving": true,
+      "set": 1,
+      "skill": "serve",
+      "t": 268
+    },
+    {
+      "loc": "Left",
+      "result": "dug",
+      "rot": 2,
+      "serving": true,
+      "set": 1,
+      "skill": "oppatk",
+      "t": 281
+    },
+    {
+      "player": 3,
+      "result": "freeball",
+      "rot": 2,
+      "serving": true,
+      "set": 1,
+      "skill": "attack",
+      "t": 285
+    },
+    {
+      "loc": "Middle",
+      "pt": "point them · 3–2",
+      "result": "kill",
+      "rot": 2,
+      "serving": true,
+      "set": 1,
+      "skill": "oppatk",
+      "t": 299
+    },
+    {
+      "auto": true,
+      "rot": 2,
+      "serving": true,
+      "set": 1,
+      "skill": "rally",
+      "t": 299,
+      "won": false
+    },
+    {
+      "player": 6,
+      "rating": 3,
+      "rot": 2,
+      "serving": false,
+      "set": 1,
+      "skill": "pass",
+      "t": 308
+    },
+    {
+      "player": 8,
+      "result": "in play",
+      "rot": 2,
+      "serving": false,
+      "set": 1,
+      "shot": "Tip",
+      "skill": "attack",
+      "t": 314
+    },
+    {
+      "loc": null,
+      "result": "freeball",
+      "rot": 2,
+      "serving": false,
+      "set": 1,
+      "skill": "oppatk",
+      "t": 318
+    },
+    {
+      "player": 22,
+      "pt": "point them · 3–3",
+      "result": "error",
+      "rot": 2,
+      "serving": false,
+      "set": 1,
+      "skill": "attack",
+      "t": 332
+    },
+    {
+      "auto": true,
+      "rot": 2,
+      "serving": false,
+      "set": 1,
+      "skill": "rally",
+      "t": 332,
+      "won": false
+    },
+    {
+      "pt": "point us · 4–3",
+      "result": "error",
+      "rot": 2,
+      "serving": false,
+      "set": 1,
+      "skill": "oppserve",
+      "t": 338
+    },
+    {
+      "auto": true,
+      "rot": 2,
+      "serving": false,
+      "set": 1,
+      "skill": "rally",
+      "t": 338,
+      "won": true
+    },
+    {
+      "player": 4,
+      "pt": "point them · 4–4",
+      "result": "error",
+      "rot": 3,
+      "serving": true,
+      "set": 1,
+      "skill": "serve",
+      "t": 365
+    },
+    {
+      "auto": true,
+      "rot": 3,
+      "serving": true,
+      "set": 1,
+      "skill": "rally",
+      "t": 365,
+      "won": false
+    },
+    {
+      "aced": true,
+      "player": 22,
+      "pt": "point them · 4–5",
+      "rating": 0,
+      "rot": 3,
+      "serving": false,
+      "set": 1,
+      "skill": "pass",
+      "t": 395
+    },
+    {
+      "auto": true,
+      "rot": 3,
+      "serving": false,
+      "set": 1,
+      "skill": "rally",
+      "t": 395,
+      "won": false
+    },
+    {
+      "aced": true,
+      "player": 22,
+      "pt": "point them · 4–6",
+      "rating": 0,
+      "rot": 3,
+      "serving": false,
+      "set": 1,
+      "skill": "pass",
+      "t": 403
+    },
+    {
+      "auto": true,
+      "rot": 3,
+      "serving": false,
+      "set": 1,
+      "skill": "rally",
+      "t": 403,
+      "won": false
+    },
+    {
+      "player": 13,
+      "rating": 1,
+      "rot": 3,
+      "serving": false,
+      "set": 1,
+      "skill": "pass",
+      "t": 427
+    },
+    {
+      "player": 4,
+      "pt": "point them · 4–7",
+      "result": "error",
+      "rot": 3,
+      "serving": false,
+      "set": 1,
+      "shot": "Line",
+      "skill": "attack",
+      "t": 439
+    },
+    {
+      "auto": true,
+      "rot": 3,
+      "serving": false,
+      "set": 1,
+      "skill": "rally",
+      "t": 439,
+      "won": false
+    },
+    {
+      "player": 22,
+      "rating": 1,
+      "rot": 3,
+      "serving": false,
+      "set": 1,
+      "skill": "pass",
+      "t": 442
+    },
+    {
+      "player": 9,
+      "result": "freeball",
+      "rot": 3,
+      "serving": false,
+      "set": 1,
+      "skill": "attack",
+      "t": 445
+    },
+    {
+      "loc": "Left",
+      "result": "dug",
+      "rot": 3,
+      "serving": false,
+      "set": 1,
+      "skill": "oppatk",
+      "t": 450
+    },
+    {
+      "player": 8,
+      "result": "in play",
+      "rot": 3,
+      "serving": false,
+      "set": 1,
+      "shot": "Line",
+      "skill": "attack",
+      "t": 455
+    },
+    {
+      "loc": "Middle",
+      "pt": "point us · 5–7",
+      "result": "error",
+      "rot": 3,
+      "serving": false,
+      "set": 1,
+      "skill": "oppatk",
+      "t": 462
+    },
+    {
+      "auto": true,
+      "rot": 3,
+      "serving": false,
+      "set": 1,
+      "skill": "rally",
+      "t": 462,
+      "won": true
+    },
+    {
+      "player": 13,
+      "result": "in",
+      "rot": 4,
+      "serving": true,
+      "set": 1,
+      "skill": "serve",
+      "t": 480
+    },
+    {
+      "loc": null,
+      "result": "freeball",
+      "rot": 4,
+      "serving": true,
+      "set": 1,
+      "skill": "oppatk",
+      "t": 483
+    },
+    {
+      "player": 22,
+      "result": "in play",
+      "rot": 4,
+      "serving": true,
+      "set": 1,
+      "shot": "Cross",
+      "skill": "attack",
+      "t": 489
+    },
+    {
+      "loc": "Left",
+      "result": "dug",
+      "rot": 4,
+      "serving": true,
+      "set": 1,
+      "skill": "oppatk",
+      "t": 493
+    },
+    {
+      "player": 8,
+      "pt": "point them · 5–8",
+      "result": "error",
+      "rot": 4,
+      "serving": true,
+      "set": 1,
+      "shot": "Line",
+      "skill": "attack",
+      "t": 514
+    },
+    {
+      "auto": true,
+      "rot": 4,
+      "serving": true,
+      "set": 1,
+      "skill": "rally",
+      "t": 514,
+      "won": false
+    },
+    {
+      "player": 13,
+      "rating": 3,
+      "rot": 4,
+      "serving": false,
+      "set": 1,
+      "skill": "pass",
+      "t": 518
+    },
+    {
+      "player": 4,
+      "result": "freeball",
+      "rot": 4,
+      "serving": false,
+      "set": 1,
+      "skill": "attack",
+      "t": 521
+    },
+    {
+      "player": 8,
+      "pt": "point us · 6–8",
+      "result": "kill",
+      "rot": 4,
+      "serving": false,
+      "set": 1,
+      "skill": "block",
+      "t": 536
+    },
+    {
+      "auto": true,
+      "rot": 4,
+      "serving": false,
+      "set": 1,
+      "skill": "rally",
+      "t": 536,
+      "won": true
+    },
+    {
+      "player": 8,
+      "result": "in",
+      "rot": 5,
+      "serving": true,
+      "set": 1,
+      "skill": "serve",
+      "t": 544
+    },
+    {
+      "loc": "Right",
+      "pt": "point them · 6–9",
+      "result": "kill",
+      "rot": 5,
+      "serving": true,
+      "set": 1,
+      "skill": "oppatk",
+      "t": 550
+    },
+    {
+      "auto": true,
+      "rot": 5,
+      "serving": true,
+      "set": 1,
+      "skill": "rally",
+      "t": 550,
+      "won": false
+    },
+    {
+      "pt": "point us · 7–9",
+      "result": "error",
+      "rot": 5,
+      "serving": false,
+      "set": 1,
+      "skill": "oppserve",
+      "t": 568
+    },
+    {
+      "auto": true,
+      "rot": 5,
+      "serving": false,
+      "set": 1,
+      "skill": "rally",
+      "t": 568,
+      "won": true
+    },
+    {
+      "player": 9,
+      "pt": "point us · 8–9",
+      "result": "ace",
+      "rot": 0,
+      "serving": true,
+      "set": 1,
+      "skill": "serve",
+      "t": 597
+    },
+    {
+      "auto": true,
+      "rot": 0,
+      "serving": true,
+      "set": 1,
+      "skill": "rally",
+      "t": 597,
+      "won": true
+    },
+    {
+      "player": 9,
+      "result": "in",
+      "rot": 0,
+      "serving": true,
+      "set": 1,
+      "skill": "serve",
+      "t": 604
+    },
+    {
+      "loc": "Middle",
+      "result": "dug",
+      "rot": 0,
+      "serving": true,
+      "set": 1,
+      "skill": "oppatk",
+      "t": 607
+    },
+    {
+      "player": 22,
+      "result": "in play",
+      "rot": 0,
+      "serving": true,
+      "set": 1,
+      "shot": "Tip",
+      "skill": "attack",
+      "t": 613
+    },
+    {
+      "loc": null,
+      "result": "freeball",
+      "rot": 0,
+      "serving": true,
+      "set": 1,
+      "skill": "oppatk",
+      "t": 618
+    },
+    {
+      "player": 3,
+      "pt": "point them · 8–10",
+      "result": "error",
+      "rot": 0,
+      "serving": true,
+      "set": 1,
+      "skill": "attack",
+      "t": 635
+    },
+    {
+      "auto": true,
+      "rot": 0,
+      "serving": true,
+      "set": 1,
+      "skill": "rally",
+      "t": 635,
+      "won": false
+    },
+    {
+      "pt": "point us · 9–10",
+      "result": "error",
+      "rot": 0,
+      "serving": false,
+      "set": 1,
+      "skill": "oppserve",
+      "t": 637
+    },
+    {
+      "auto": true,
+      "rot": 0,
+      "serving": false,
+      "set": 1,
+      "skill": "rally",
+      "t": 637,
+      "won": true
+    },
+    {
+      "player": 22,
+      "pt": "point us · 10–10",
+      "result": "ace",
+      "rot": 1,
+      "serving": true,
+      "set": 1,
+      "skill": "serve",
+      "t": 655
+    },
+    {
+      "auto": true,
+      "rot": 1,
+      "serving": true,
+      "set": 1,
+      "skill": "rally",
+      "t": 655,
+      "won": true
+    },
+    {
+      "player": 22,
+      "result": "in",
+      "rot": 1,
+      "serving": true,
+      "set": 1,
+      "skill": "serve",
+      "t": 674
+    },
+    {
+      "pt": "point us · 11–10",
+      "rot": 1,
+      "serving": true,
+      "set": 1,
+      "skill": "rally",
+      "t": 687,
+      "won": true
+    },
+    {
+      "player": 22,
+      "pt": "point us · 12–10",
+      "result": "ace",
+      "rot": 1,
+      "serving": true,
+      "set": 1,
+      "skill": "serve",
+      "t": 697
+    },
+    {
+      "auto": true,
+      "rot": 1,
+      "serving": true,
+      "set": 1,
+      "skill": "rally",
+      "t": 697,
+      "won": true
+    },
+    {
+      "player": 22,
+      "result": "in",
+      "rot": 1,
+      "serving": true,
+      "set": 1,
+      "skill": "serve",
+      "t": 717
+    },
+    {
+      "loc": "Middle",
+      "result": "dug",
+      "rot": 1,
+      "serving": true,
+      "set": 1,
+      "skill": "oppatk",
+      "t": 723
+    },
+    {
+      "player": 3,
+      "result": "in play",
+      "rot": 1,
+      "serving": true,
+      "set": 1,
+      "shot": "Tip",
+      "skill": "attack",
+      "t": 730
+    },
+    {
+      "loc": "Left",
+      "pt": "point them · 12–11",
+      "result": "kill",
+      "rot": 1,
+      "serving": true,
+      "set": 1,
+      "skill": "oppatk",
+      "t": 738
+    },
+    {
+      "auto": true,
+      "rot": 1,
+      "serving": true,
+      "set": 1,
+      "skill": "rally",
+      "t": 738,
+      "won": false
+    },
+    {
+      "player": 6,
+      "rating": 2,
+      "rot": 1,
+      "serving": false,
+      "set": 1,
+      "skill": "pass",
+      "t": 746
+    },
+    {
+      "player": 3,
+      "pt": "point us · 13–11",
+      "result": "kill",
+      "rot": 1,
+      "serving": false,
+      "set": 1,
+      "shot": "Tip",
+      "skill": "attack",
+      "t": 753
+    },
+    {
+      "auto": true,
+      "rot": 1,
+      "serving": false,
+      "set": 1,
+      "skill": "rally",
+      "t": 753,
+      "won": true
+    },
+    {
+      "player": 3,
+      "result": "in",
+      "rot": 2,
+      "serving": true,
+      "set": 1,
+      "skill": "serve",
+      "t": 773
+    },
+    {
+      "loc": null,
+      "result": "freeball",
+      "rot": 2,
+      "serving": true,
+      "set": 1,
+      "skill": "oppatk",
+      "t": 779
+    },
+    {
+      "player": 22,
+      "pt": "point them · 13–12",
+      "result": "error",
+      "rot": 2,
+      "serving": true,
+      "set": 1,
+      "skill": "attack",
+      "t": 793
+    },
+    {
+      "auto": true,
+      "rot": 2,
+      "serving": true,
+      "set": 1,
+      "skill": "rally",
+      "t": 793,
+      "won": false
+    },
+    {
+      "player": 6,
+      "rating": 1,
+      "rot": 2,
+      "serving": false,
+      "set": 1,
+      "skill": "pass",
+      "t": 798
+    },
+    {
+      "player": 6,
+      "pt": "point them · 13–13",
+      "result": "error",
+      "rot": 2,
+      "serving": false,
+      "set": 1,
+      "skill": "attack",
+      "t": 807
+    },
+    {
+      "auto": true,
+      "rot": 2,
+      "serving": false,
+      "set": 1,
+      "skill": "rally",
+      "t": 807,
+      "won": false
+    },
+    {
+      "pt": "point us · 14–13",
+      "result": "error",
+      "rot": 2,
+      "serving": false,
+      "set": 1,
+      "skill": "oppserve",
+      "t": 829
+    },
+    {
+      "auto": true,
+      "rot": 2,
+      "serving": false,
+      "set": 1,
+      "skill": "rally",
+      "t": 829,
+      "won": true
+    },
+    {
+      "player": 4,
+      "pt": "point them · 14–14",
+      "result": "error",
+      "rot": 3,
+      "serving": true,
+      "set": 1,
+      "skill": "serve",
+      "t": 841
+    },
+    {
+      "auto": true,
+      "rot": 3,
+      "serving": true,
+      "set": 1,
+      "skill": "rally",
+      "t": 841,
+      "won": false
+    },
+    {
+      "player": 4,
+      "rating": 2,
+      "rot": 3,
+      "serving": false,
+      "set": 1,
+      "skill": "pass",
+      "t": 856
+    },
+    {
+      "player": 8,
+      "result": "freeball",
+      "rot": 3,
+      "serving": false,
+      "set": 1,
+      "skill": "attack",
+      "t": 860
+    },
+    {
+      "loc": "Left",
+      "pt": "point us · 15–14",
+      "result": "error",
+      "rot": 3,
+      "serving": false,
+      "set": 1,
+      "skill": "oppatk",
+      "t": 865
+    },
+    {
+      "auto": true,
+      "rot": 3,
+      "serving": false,
+      "set": 1,
+      "skill": "rally",
+      "t": 865,
+      "won": true
+    },
+    {
+      "player": 13,
+      "result": "in",
+      "rot": 4,
+      "serving": true,
+      "set": 1,
+      "skill": "serve",
+      "t": 880
+    },
+    {
+      "loc": null,
+      "result": "freeball",
+      "rot": 4,
+      "serving": true,
+      "set": 1,
+      "skill": "oppatk",
+      "t": 883
+    },
+    {
+      "player": 8,
+      "pt": "point us · 16–14",
+      "result": "kill",
+      "rot": 4,
+      "serving": true,
+      "set": 1,
+      "shot": "Cross",
+      "skill": "attack",
+      "t": 887
+    },
+    {
+      "auto": true,
+      "rot": 4,
+      "serving": true,
+      "set": 1,
+      "skill": "rally",
+      "t": 887,
+      "won": true
+    },
+    {
+      "player": 13,
+      "result": "in",
+      "rot": 4,
+      "serving": true,
+      "set": 1,
+      "skill": "serve",
+      "t": 909
+    },
+    {
+      "loc": null,
+      "result": "freeball",
+      "rot": 4,
+      "serving": true,
+      "set": 1,
+      "skill": "oppatk",
+      "t": 910
+    },
+    {
+      "player": 22,
+      "result": "freeball",
+      "rot": 4,
+      "serving": true,
+      "set": 1,
+      "skill": "attack",
+      "t": 911
+    },
+    {
+      "loc": "Left",
+      "pt": "point us · 17–14",
+      "result": "error",
+      "rot": 4,
+      "serving": true,
+      "set": 1,
+      "skill": "oppatk",
+      "t": 917
+    },
+    {
+      "auto": true,
+      "rot": 4,
+      "serving": true,
+      "set": 1,
+      "skill": "rally",
+      "t": 917,
+      "won": true
+    },
+    {
+      "player": 13,
+      "result": "in",
+      "rot": 4,
+      "serving": true,
+      "set": 1,
+      "skill": "serve",
+      "t": 936
+    },
+    {
+      "loc": "Middle",
+      "result": "dug",
+      "rot": 4,
+      "serving": true,
+      "set": 1,
+      "skill": "oppatk",
+      "t": 937
+    },
+    {
+      "player": 22,
+      "pt": "point them · 17–15",
+      "result": "error",
+      "rot": 4,
+      "serving": true,
+      "set": 1,
+      "shot": "Cross",
+      "skill": "attack",
+      "t": 948
+    },
+    {
+      "auto": true,
+      "rot": 4,
+      "serving": true,
+      "set": 1,
+      "skill": "rally",
+      "t": 948,
+      "won": false
+    },
+    {
+      "player": 4,
+      "rating": 2,
+      "rot": 4,
+      "serving": false,
+      "set": 1,
+      "skill": "pass",
+      "t": 957
+    },
+    {
+      "player": 8,
+      "pt": "point us · 18–15",
+      "result": "kill",
+      "rot": 4,
+      "serving": false,
+      "set": 1,
+      "shot": "Cross",
+      "skill": "attack",
+      "t": 979
+    },
+    {
+      "auto": true,
+      "rot": 4,
+      "serving": false,
+      "set": 1,
+      "skill": "rally",
+      "t": 979,
+      "won": true
+    },
+    {
+      "player": 8,
+      "result": "in",
+      "rot": 5,
+      "serving": true,
+      "set": 1,
+      "skill": "serve",
+      "t": 985
+    },
+    {
+      "loc": "Right",
+      "pt": "point us · 19–15",
+      "result": "error",
+      "rot": 5,
+      "serving": true,
+      "set": 1,
+      "skill": "oppatk",
+      "t": 987
+    },
+    {
+      "auto": true,
+      "rot": 5,
+      "serving": true,
+      "set": 1,
+      "skill": "rally",
+      "t": 987,
+      "won": true
+    },
+    {
+      "player": 8,
+      "result": "in",
+      "rot": 5,
+      "serving": true,
+      "set": 1,
+      "skill": "serve",
+      "t": 1003
+    },
+    {
+      "loc": null,
+      "result": "freeball",
+      "rot": 5,
+      "serving": true,
+      "set": 1,
+      "skill": "oppatk",
+      "t": 1008
+    },
+    {
+      "player": 9,
+      "pt": "point them · 19–16",
+      "result": "error",
+      "rot": 5,
+      "serving": true,
+      "set": 1,
+      "skill": "attack",
+      "t": 1021
+    },
+    {
+      "auto": true,
+      "rot": 5,
+      "serving": true,
+      "set": 1,
+      "skill": "rally",
+      "t": 1021,
+      "won": false
+    },
+    {
+      "player": 13,
+      "rating": 2,
+      "rot": 5,
+      "serving": false,
+      "set": 1,
+      "skill": "pass",
+      "t": 1027
+    },
+    {
+      "player": 9,
+      "result": "freeball",
+      "rot": 5,
+      "serving": false,
+      "set": 1,
+      "skill": "attack",
+      "t": 1031
+    },
+    {
+      "loc": "Middle",
+      "pt": "point us · 20–16",
+      "result": "error",
+      "rot": 5,
+      "serving": false,
+      "set": 1,
+      "skill": "oppatk",
+      "t": 1043
+    },
+    {
+      "auto": true,
+      "rot": 5,
+      "serving": false,
+      "set": 1,
+      "skill": "rally",
+      "t": 1043,
+      "won": true
+    },
+    {
+      "player": 9,
+      "result": "in",
+      "rot": 0,
+      "serving": true,
+      "set": 1,
+      "skill": "serve",
+      "t": 1055
+    },
+    {
+      "loc": "Right",
+      "pt": "point them · 20–17",
+      "result": "kill",
+      "rot": 0,
+      "serving": true,
+      "set": 1,
+      "skill": "oppatk",
+      "t": 1068
+    },
+    {
+      "auto": true,
+      "rot": 0,
+      "serving": true,
+      "set": 1,
+      "skill": "rally",
+      "t": 1068,
+      "won": false
+    },
+    {
+      "aced": true,
+      "player": 13,
+      "pt": "point them · 20–18",
+      "rating": 0,
+      "rot": 0,
+      "serving": false,
+      "set": 1,
+      "skill": "pass",
+      "t": 1081
+    },
+    {
+      "auto": true,
+      "rot": 0,
+      "serving": false,
+      "set": 1,
+      "skill": "rally",
+      "t": 1081,
+      "won": false
+    },
+    {
+      "player": 4,
+      "rating": 1,
+      "rot": 0,
+      "serving": false,
+      "set": 1,
+      "skill": "pass",
+      "t": 1104
+    },
+    {
+      "player": 22,
+      "pt": "point them · 20–19",
+      "result": "error",
+      "rot": 0,
+      "serving": false,
+      "set": 1,
+      "skill": "attack",
+      "t": 1120
+    },
+    {
+      "auto": true,
+      "rot": 0,
+      "serving": false,
+      "set": 1,
+      "skill": "rally",
+      "t": 1120,
+      "won": false
+    },
+    {
+      "player": 22,
+      "rating": 1,
+      "rot": 0,
+      "serving": false,
+      "set": 1,
+      "skill": "pass",
+      "t": 1126
+    },
+    {
+      "player": 3,
+      "result": "freeball",
+      "rot": 0,
+      "serving": false,
+      "set": 1,
+      "skill": "attack",
+      "t": 1130
+    },
+    {
+      "loc": "Middle",
+      "pt": "point us · 21–19",
+      "result": "error",
+      "rot": 0,
+      "serving": false,
+      "set": 1,
+      "skill": "oppatk",
+      "t": 1133
+    },
+    {
+      "auto": true,
+      "rot": 0,
+      "serving": false,
+      "set": 1,
+      "skill": "rally",
+      "t": 1133,
+      "won": true
+    },
+    {
+      "player": 22,
+      "result": "in",
+      "rot": 1,
+      "serving": true,
+      "set": 1,
+      "skill": "serve",
+      "t": 1148
+    },
+    {
+      "loc": "Left",
+      "result": "dug",
+      "rot": 1,
+      "serving": true,
+      "set": 1,
+      "skill": "oppatk",
+      "t": 1154
+    },
+    {
+      "player": 3,
+      "result": "in play",
+      "rot": 1,
+      "serving": true,
+      "set": 1,
+      "shot": "Tip",
+      "skill": "attack",
+      "t": 1159
+    },
+    {
+      "loc": "Middle",
+      "result": "dug",
+      "rot": 1,
+      "serving": true,
+      "set": 1,
+      "skill": "oppatk",
+      "t": 1164
+    },
+    {
+      "player": 3,
+      "pt": "point them · 21–20",
+      "result": "error",
+      "rot": 1,
+      "serving": true,
+      "set": 1,
+      "shot": "Line",
+      "skill": "attack",
+      "t": 1179
+    },
+    {
+      "auto": true,
+      "rot": 1,
+      "serving": true,
+      "set": 1,
+      "skill": "rally",
+      "t": 1179,
+      "won": false
+    },
+    {
+      "pt": "point us · 22–20",
+      "result": "error",
+      "rot": 1,
+      "serving": false,
+      "set": 1,
+      "skill": "oppserve",
+      "t": 1186
+    },
+    {
+      "auto": true,
+      "rot": 1,
+      "serving": false,
+      "set": 1,
+      "skill": "rally",
+      "t": 1186,
+      "won": true
+    },
+    {
+      "player": 3,
+      "result": "in",
+      "rot": 2,
+      "serving": true,
+      "set": 1,
+      "skill": "serve",
+      "t": 1248
+    },
+    {
+      "loc": "Middle",
+      "result": "dug",
+      "rot": 2,
+      "serving": true,
+      "set": 1,
+      "skill": "oppatk",
+      "t": 1258
+    },
+    {
+      "player": 8,
+      "pt": "point them · 22–21",
+      "result": "error",
+      "rot": 2,
+      "serving": true,
+      "set": 1,
+      "shot": "Line",
+      "skill": "attack",
+      "t": 1269
+    },
+    {
+      "auto": true,
+      "rot": 2,
+      "serving": true,
+      "set": 1,
+      "skill": "rally",
+      "t": 1269,
+      "won": false
+    },
+    {
+      "player": 22,
+      "rating": 2,
+      "rot": 2,
+      "serving": false,
+      "set": 1,
+      "skill": "pass",
+      "t": 1278
+    },
+    {
+      "player": 4,
+      "result": "in play",
+      "rot": 2,
+      "serving": false,
+      "set": 1,
+      "shot": "Line",
+      "skill": "attack",
+      "t": 1280
+    },
+    {
+      "loc": "Middle",
+      "result": "dug",
+      "rot": 2,
+      "serving": false,
+      "set": 1,
+      "skill": "oppatk",
+      "t": 1284
+    },
+    {
+      "player": 13,
+      "pt": "point us · 23–21",
+      "result": "kill",
+      "rot": 2,
+      "serving": false,
+      "set": 1,
+      "shot": "Cross",
+      "skill": "attack",
+      "t": 1290
+    },
+    {
+      "auto": true,
+      "rot": 2,
+      "serving": false,
+      "set": 1,
+      "skill": "rally",
+      "t": 1290,
+      "won": true
+    },
+    {
+      "player": 2,
+      "result": "in",
+      "rot": 3,
+      "serving": true,
+      "set": 1,
+      "skill": "serve",
+      "t": 1323
+    },
+    {
+      "loc": null,
+      "result": "freeball",
+      "rot": 3,
+      "serving": true,
+      "set": 1,
+      "skill": "oppatk",
+      "t": 1328
+    },
+    {
+      "player": 8,
+      "result": "in play",
+      "rot": 3,
+      "serving": true,
+      "set": 1,
+      "shot": "Cross",
+      "skill": "attack",
+      "t": 1331
+    },
+    {
+      "loc": "Left",
+      "pt": "point us · 24–21",
+      "result": "error",
+      "rot": 3,
+      "serving": true,
+      "set": 1,
+      "skill": "oppatk",
+      "t": 1335
+    },
+    {
+      "auto": true,
+      "rot": 3,
+      "serving": true,
+      "set": 1,
+      "skill": "rally",
+      "t": 1335,
+      "won": true
+    },
+    {
+      "player": 2,
+      "result": "in",
+      "rot": 3,
+      "serving": true,
+      "set": 1,
+      "skill": "serve",
+      "t": 1357
+    },
+    {
+      "loc": null,
+      "result": "freeball",
+      "rot": 3,
+      "serving": true,
+      "set": 1,
+      "skill": "oppatk",
+      "t": 1358
+    },
+    {
+      "pt": "point us · 25–21",
+      "rot": 3,
+      "serving": true,
+      "set": 1,
+      "skill": "rally",
+      "t": 1365,
+      "won": true
+    }
+  ],
+  "id": 1796155083202,
+  "roster": [
+    {
+      "n": 9,
+      "name": "Antonia",
+      "pos": "S"
+    },
+    {
+      "n": 8,
+      "name": "Leila",
+      "pos": "MB"
+    },
+    {
+      "n": 13,
+      "name": "Peyton",
+      "pos": "OH"
+    },
+    {
+      "n": 4,
+      "name": "Raha",
+      "pos": "OPP"
+    },
+    {
+      "n": 3,
+      "name": "Rebecca",
+      "pos": "MB"
+    },
+    {
+      "n": 22,
+      "name": "Jayden",
+      "pos": "OH"
+    },
+    {
+      "n": 10,
+      "name": "OH",
+      "pos": "OH"
+    },
+    {
+      "n": 11,
+      "name": "MB",
+      "pos": "MB"
+    },
+    {
+      "n": 12,
+      "name": "OPP",
+      "pos": "OPP"
+    },
+    {
+      "n": 6,
+      "name": "Lala",
+      "pos": "L"
+    },
+    {
+      "n": 2,
+      "name": "Delailah",
+      "pos": "S"
+    }
+  ],
+  "set": 1,
+  "sets": [],
+  "them": "National",
+  "us": "Cougar 2026"
+}
