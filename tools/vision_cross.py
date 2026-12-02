@@ -4,8 +4,8 @@ import json,sys,numpy as np
 from sklearn.ensemble import HistGradientBoostingClassifier
 SP=sys.argv[1]
 M={ # per match: detections, labels, audio folder, court box (x0,x1,y0,y1 as share of frame), near/far split
- 'june4':dict(det=SP+'/vision/det2fps.json',lab='data/match2_whistle_labels.json',aud=SP+'/m2',box=(0.15,0.80,0.45,0.80),split=0.60),
- 'match3':dict(det=SP+'/vision/det3.json',lab='data/match3_whistle_labels.json',aud=SP+'/m3',box=(0.10,0.85,0.50,0.95),split=0.62)}
+ 'june4':dict(det=SP+'/vision/det2fps.json',lab='data/match2_whistle_labels.json',aud=SP+'/m2',box=(0.15,0.80,0.45,0.80),split=0.60,ball=SP+'/vision/ball2_clean.json'),
+ 'match3':dict(det=SP+'/vision/det3.json',lab='data/match3_whistle_labels.json',aud=SP+'/m3',box=(0.10,0.85,0.50,0.95),split=0.62,ball=SP+'/vision/ball3_clean.json')}
 def rallies(path):
     L=json.load(open(path));L=L.get('data',L)
     W8=sorted([w for w in L['W'] if w['l'] in('serve','end','mstart')],key=lambda w:w['t'])
@@ -41,12 +41,18 @@ def build(c):
     X=np.hstack([X,np.array(sp)])
     # make counts/speeds relative to this match's own typical level so a new gym/camera is comparable
     X=X/np.maximum(np.median(np.abs(X),0),1e-3)
-    dX=np.vstack([np.zeros((1,X.shape[1])),np.abs(np.diff(X,axis=0))])
     a=np.load(c['aud']+'/audio_feat.npz');ton,eng,pf=a['ton'],a['eng'],a['pf']
     w=((pf>3400)&(pf<4300)&(ton>15)&(eng>0.2)).astype(float);m=np.load(c['aud']+'/motion.npy')
     ai=np.clip((T/0.05).astype(int),0,len(w)-1);mi=np.clip((T*5).astype(int),0,len(m)-1)
     A=np.array([[w[max(0,i-10):i+10].sum(),np.log(ton[max(0,i-10):i+10].max()+1),m[max(0,j-5):j+5].mean()] for i,j in zip(ai,mi)])
     A[:,2]/=max(np.median(A[:,2]),1e-6)
+    # ball tracks (tools/ball_track.py + ball_filter.py, 15 fps): count of tracked flying objects over our court, per 0.5 s
+    C=json.load(open(c['ball']));bt=np.arange(len(C))/15
+    nb=np.array([[sum(1 for p in P if x0<p[0]<x1 and p[1]<sp_) ,sum(1 for p in P if x0<p[0]<x1 and p[1]<y0+0.05)] for P in C],float)
+    cs=np.vstack([np.zeros((1,2)),np.cumsum(nb,0)]);lo=np.clip(((T-0.25)*15).astype(int),0,len(nb));hi=np.clip(((T+0.25)*15).astype(int),0,len(nb));Bf=cs[hi]-cs[lo]
+    Bf=Bf/np.maximum(Bf.mean(0),1e-3)
+    X=np.hstack([X,Bf])
+    dX=np.vstack([np.zeros((1,X.shape[1])),np.abs(np.diff(X,axis=0))])
     V=np.hstack([X,roll(X,2),roll(X,6),roll(dX,2),roll(dX,6)])
     R=rallies(c['lab']);y=np.zeros(len(T),int)
     for s,e in R:y[(T>=s)&(T<=e)]=1
