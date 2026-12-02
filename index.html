@@ -211,6 +211,7 @@ th{font-size:10.5px;color:var(--muted);font-weight:600;text-transform:uppercase;
 /* log */
 .log{padding:14px;display:flex;flex-direction:column;gap:10px;overflow:auto}
 .health{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.vhours{margin-top:10px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}.vhours small{display:block;color:var(--muted);font-size:12px}.vhours b{font-size:26px;display:block}.vhours>div>span{color:var(--muted);font-size:13px}.vhours summary{cursor:pointer;margin-top:8px;font-size:14px}.vhours ul{list-style:none;padding:0;margin:6px 0 0}.vhours li{display:grid;grid-template-columns:1fr auto auto;gap:10px;padding:5px 0;border-top:1px solid var(--line);font-size:13px}
 .loglist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;font-size:12px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
 .loglist li{display:grid;grid-template-columns:52px 16px 1fr;gap:6px;padding:5px 0;border-bottom:1px solid var(--line)}
 .loglist .t{color:var(--muted)}
@@ -268,7 +269,7 @@ function snapMatch(){return {id:S.mid,date:S.date,us:TEAM.us,them:TEAM.them,set:
 /* Backup to Claude: when the page runs as a claude.ai artifact with the db capability, every saved match and the teams are copied there too. */
 var CDB=null;function cloudMatch(m){if(CDB&&m)CDB.doc('matches/m'+m.id).set(JSON.parse(JSON.stringify(m))).catch(()=>{})}
 function cloudTeams(){if(CDB)CDB.doc('teams/all').set(JSON.parse(JSON.stringify({teams:TEAMS,active:ACTIVE}))).catch(()=>{})}
-(async()=>{try{const db=await window.claude?.use?.('db');if(!db)return;CDB=db;HIST.forEach(cloudMatch);cloudTeams()}catch(e){}})();
+(async()=>{try{const db=await window.claude?.use?.('db');if(!db)return;CDB=db;HIST.forEach(cloudMatch);cloudTeams();try{const s=await db.doc('stats/videos').get();const d=s.exists&&s.data();if(d&&d.v)for(const k in d.v){const x=d.v[k];if(x&&x.d>0)VH.v[k]={n:String(x.n),d:+x.d,a:String(x.a)}}}catch(e){}vhSave()}catch(e){}})();
 function saveMatch(){if(!S.events.length)return;const m=snapMatch(),i=HIST.findIndex(h=>h.id===S.mid);if(i>=0)HIST[i]=m;else HIST.push(m);HIST=HIST.slice(-40);try{localStorage.setItem('courtside-matches',JSON.stringify(HIST))}catch(e){}if(CDB){clearTimeout(saveMatch._t);saveMatch._t=setTimeout(()=>cloudMatch(m),3000)}}
 const byNum=n=>ROSTER.find(p=>p.n===n)||{n,name:'#'+n,pos:''};
 // position p (1..6) in rotation r (0..5)
@@ -629,6 +630,13 @@ function focusSlice(i){
 screen.addEventListener('mouseover',e=>{const t=e.target.closest('#donut path,#legend li');if(t)focusSlice(Number(t.dataset.i))});
 screen.addEventListener('mouseout',e=>{if(e.target.closest('#donut path,#legend li'))focusSlice(null)});
 screen.addEventListener('click',e=>{const t=e.target.closest('#donut path,#legend li');if(t)focusSlice(Number(t.dataset.i))});
+// Video hours: every video file loaded in the app is counted once (same name + length = same video)
+var VH={v:{"Test match (whistle labels)|4238":{n:"Test match",d:4238,a:"2026-11-30"},"June 4, 2026 full match.mp4|1398":{n:"June 4, 2026 full match",d:1398,a:"2026-12-01"},"Match 3.mp4|1456":{n:"Match 3",d:1456,a:"2026-12-02"},"North vs Fleetwood Park @ UFV 9_11_26.mp4|3729":{n:"North vs Fleetwood Park @ UFV 9/11/26",d:3729,a:"2026-12-02"}}};
+try{const s=JSON.parse(localStorage.getItem('baegu-video-hours')||'null');if(s&&s.v)Object.assign(VH.v,s.v)}catch(e){}
+function vhSave(){try{localStorage.setItem('baegu-video-hours',JSON.stringify(VH))}catch(e){}if(typeof CDB!=='undefined'&&CDB)CDB.doc('stats/videos').set(JSON.parse(JSON.stringify(VH))).catch(()=>{})}
+function vhAdd(name,d){if(!(d>0)||!isFinite(d))return;const k=name+'|'+Math.round(d);if(VH.v[k])return;VH.v[k]={n:name.replace(/\.[a-z0-9]+$/i,''),d:Math.round(d),a:new Date().toISOString().slice(0,10)};vhSave();addLog('ok','Video counted · '+fmtH(d)+' added to video hours')}
+function fmtH(s){s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h+' h '+String(m).padStart(2,'0')+' min'}
+function vhTotal(){return Object.values(VH.v).reduce((a,x)=>a+x.d,0)}
 function logView(){
   const errs=S.log.filter(l=>l.k==='err').length,warns=S.log.filter(l=>l.k==='warn').length;
   screen.innerHTML=`<div class="log">
@@ -638,6 +646,8 @@ function logView(){
       <div class="head"><small>Warnings</small><b class="warn">${warns}</b></div>
       <div class="head"><small>Errors</small><b class="err">${errs}</b></div>
     </div>
+    <div class="vhours"><div><small>Video hours logged</small><b>${fmtH(vhTotal())}</b><span>${Object.keys(VH.v).length} videos · ${(vhTotal()/3600).toFixed(1)} hours</span></div>
+      <details><summary>Show videos</summary><ul>${Object.values(VH.v).sort((a,b)=>b.a.localeCompare(a.a)).map(x=>`<li><span>${esc(x.n)}</span><span>${x.a}</span><span>${fmtH(x.d)}</span></li>`).join('')}</ul></details></div>
     <button class="btn report-btn" data-act="problem" style="min-height:0;padding:10px 14px">Report a problem</button>
     <ul class="loglist">${S.log.map(l=>`<li><span class="t">${l.t}</span><span class="${l.k}">${l.k==='ok'?'✓':l.k==='warn'?'!':'✕'}</span><span>${esc(l.m)}</span></li>`).join('')}</ul>
   </div>`;
@@ -717,7 +727,7 @@ document.getElementById('rfile').addEventListener('change',e=>{const f=e.target.
 vid.addEventListener('timeupdate',()=>{if(!RL)return;const R=RL.rallies,t=vid.currentTime;let j=R.findIndex(x=>x.ok!==false&&x.e+3>=t);if(j<0)return;
   if(RL.skip&&!vid.paused&&R[j].s-2>t+1)vid.currentTime=R[j].s-2;if(j!==RL.i){RL.i=j;saveRL();rallyBar()}});
 document.getElementById('ovbtn').addEventListener('click',()=>{S.overlay=!S.overlay;updateVideo()});
-document.getElementById('vfile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;menu(false);S.yt=null;S.ytAsk=false;vid.src=URL.createObjectURL(f);vid.hidden=false;vidOn=true;S.clock=0;addLog('ok','Video loaded · '+f.name);toast('Video loaded');updateVideo();ytBar();if(RL)rallyGo(RL.i||0,false)});
+document.getElementById('vfile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;menu(false);S.yt=null;S.ytAsk=false;vid.src=URL.createObjectURL(f);vid.addEventListener('loadedmetadata',()=>vhAdd(f.name,vid.duration),{once:true});vid.hidden=false;vidOn=true;S.clock=0;addLog('ok','Video loaded · '+f.name);toast('Video loaded');updateVideo();ytBar();if(RL)rallyGo(RL.i||0,false)});
 vid.addEventListener('error',()=>{if(!vidOn)return;vidOn=false;vid.hidden=true;addLog('err','Video could not play · try an MP4 file');toast('That video format did not play');updateVideo()});
 vid.addEventListener('timeupdate',()=>{S.clock=Math.floor(vid.currentTime);document.getElementById('clk').textContent=fmt(S.clock)});
 const modeseg=document.getElementById('modeseg');
