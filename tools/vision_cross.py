@@ -5,7 +5,8 @@ from sklearn.ensemble import HistGradientBoostingClassifier
 SP=sys.argv[1]
 M={ # per match: detections, labels, audio folder, court box (x0,x1,y0,y1 as share of frame), near/far split
  'june4':dict(det=SP+'/vision/det2fps.json',lab='data/match2_whistle_labels.json',aud=SP+'/m2',box=(0.15,0.80,0.45,0.80),split=0.60,ball=SP+'/vision/ball2_clean.json'),
- 'match3':dict(det=SP+'/vision/det3.json',lab='data/match3_whistle_labels.json',aud=SP+'/m3',box=(0.10,0.85,0.50,0.95),split=0.62,ball=SP+'/vision/ball3_clean.json')}
+ 'match3':dict(det=SP+'/vision/det3.json',lab='data/match3_whistle_labels.json',aud=SP+'/m3',box=(0.10,0.85,0.50,0.95),split=0.62,ball=SP+'/vision/ball3_clean.json'),
+ 'match4':dict(det=SP+'/vision/det4.json',lab='data/match4_whistle_labels.json',aud=SP+'/m4',box=(0.20,0.97,0.35,1.0),split=0.50,ball=SP+'/vision/ball4_clean.json')}
 def rallies(path):
     L=json.load(open(path));L=L.get('data',L)
     W8=sorted([w for w in L['W'] if w['l'] in('serve','end','mstart')],key=lambda w:w['t'])
@@ -75,17 +76,20 @@ def cv(d,key):
     for te in np.array_split(np.arange(len(T)),5):
         tr=np.setdiff1d(np.arange(len(T)),te);P[te]=fit(d[key][tr],d['y'][tr]).predict_proba(d[key][te])[:,1]
     return P
-J=build(M['june4']);K=build(M['match3'])
+TGT=sys.argv[2] if len(sys.argv)>2 else 'match3'
+B={k:build(M[k]) for k in M};K=B[TGT];O=[k for k in M if k!=TGT]
 out={}
 for key,nm in (('V','vision only'),('VA','vision+audio')):
-    r1=score(K['T'],fit(J[key],J['y']).predict_proba(K[key])[:,1],K['R'])
-    r2=score(K['T'],cv(K,key),K['R'])
-    # train on June 4 + the other 4/5 of match 3
+    res={}
+    for src in O+['+'.join(O)]:
+        ks=src.split('+');res['trained on '+src]=score(K['T'],fit(np.vstack([B[k][key] for k in ks]),np.concatenate([B[k]['y'] for k in ks])).predict_proba(K[key])[:,1],K['R'])
+    res['own CV']=score(K['T'],cv(K,key),K['R'])
     T=K['T'];P=np.zeros(len(T))
     for te in np.array_split(np.arange(len(T)),5):
         tr=np.setdiff1d(np.arange(len(T)),te)
-        P[te]=fit(np.vstack([J[key],K[key][tr]]),np.concatenate([J['y'],K['y'][tr]])).predict_proba(K[key][te])[:,1]
-    r3=score(T,P,K['R'])
-    out[nm]=dict(june4_only=r1,match3_only=r2,both=r3)
-    print(nm,'| rallies',len(K['R']),'| trained on June 4 only: found %d exact %d segs %d'%r1,'| match 3 own CV: found %d exact %d segs %d'%r2,'| June 4 + match 3: found %d exact %d segs %d'%r3)
-json.dump(out,open(SP+'/vision/cross.json','w'))
+        P[te]=fit(np.vstack([B[k][key] for k in O]+[K[key][tr]]),np.concatenate([B[k]['y'] for k in O]+[K['y'][tr]])).predict_proba(K[key][te])[:,1]
+    res['all others + own CV']=score(T,P,K['R'])
+    out[nm]=res
+    print(nm,'| target',TGT,'rallies',len(K['R']))
+    for k,v in res.items():print('   %-28s found %d exact %d segs %d'%((k,)+v))
+json.dump(out,open(SP+'/vision/cross_'+TGT+'.json','w'))
