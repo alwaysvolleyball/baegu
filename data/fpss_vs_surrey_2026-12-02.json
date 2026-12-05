@@ -1,10 +1,10 @@
 {
   "cur": {
-    "them": 25,
-    "us": 17
+    "them": 0,
+    "us": 0
   },
   "date": "2026-12-02",
-  "ended": false,
+  "ended": true,
   "events": [
     {
       "player": 15,
@@ -1405,7 +1405,12 @@
     }
   ],
   "set": 1,
-  "sets": [],
+  "sets": [
+    {
+      "them": 25,
+      "us": 17
+    }
+  ],
   "them": "Surrey Christian",
   "us": "FPSS 2025"
 }
