@@ -363,7 +363,7 @@ function addLog(k,m){S.log.unshift({t:fmt(S.clock),k,m})}
 function record(e){
   S.history.push({side:S.side,us:S.us,them:S.them,r:S.r,serving:S.serving,served:S.served,rs:S.rallyStart||0,n:S.events.length,logN:S.log.length});
   if(e.skill==='serve')S.served=true;
-  if((e.skill==='serve'&&e.result==='in')||(e.skill==='attack'&&(e.result==='in play'||e.result==='freeball')))S.side='them';
+  if((e.skill==='pass'&&e.overpass)||(e.skill==='serve'&&e.result==='in')||(e.skill==='attack'&&(e.result==='in play'||e.result==='freeball')))S.side='them';
   if(e.skill==='oppatk'&&(e.result==='freeball'||e.result==='dug'))S.side='us';
   S.confirmEnd=false;S.confirmEndM=false;e.t=S.clock;e.rot=S.r;e.serving=S.serving;e.set=S.set;S.events.push(e);
   addLog('ok','Tap saved · '+describe(e));
@@ -398,7 +398,7 @@ function describe(e){
   if(e.skill==='oppserve')return TEAM.them+' serve '+e.result;
   if(e.skill==='oppatk')return TEAM.them+' attack '+e.result+(e.loc?' · '+e.loc:'');
   if(e.skill==='serve')return p+'serve '+e.result;
-  if(e.skill==='pass')return p+(e.aced?'pass 0 · aced':'pass '+e.rating);
+  if(e.skill==='pass')return p+(e.aced?'pass 0 · aced':e.overpass?'overpass (1)':'pass '+e.rating);
   if(e.skill==='attack')return p+'attack'+(e.setLoc?' · '+e.setLoc:'')+(e.shot?' · '+e.shot:'')+' · '+e.result;
   if(e.skill==='block')return p+'block '+e.result;
   if(e.skill==='rally')return e.won?'point us':'point them';
@@ -498,7 +498,8 @@ function padHTML(){
   if(!st.player){return head('<b>'+st.skill[0].toUpperCase()+st.skill.slice(1)+'</b> · who?')+playerButtons(0,st.skill==='attack'||st.skill==='block')}
   if(st.skill==='pass'){
     return head('Pass · <b>#'+st.player+'</b> · rating?')+`<div class="grid g4">${[0,1,2,3].map(v=>`<button class="btn big ${v===3?'good':v===0?'bad':''}" data-rating="${v}">${v}</button>`).join('')}</div>
-    <p class="note">0 = aced, point to them · 1 = setter can't run a middle · 2 = some options · 3 = perfect</p>`;
+    <button class="btn" data-rating="op" style="width:100%;margin-top:8px;min-height:48px">Overpass<small>scored as 1 · ball goes to their attack</small></button>
+    <p class="note">0 = aced, point to them · 1 = setter can't run a middle · 2 = some options · 3 = perfect · Overpass = pass goes straight over the net</p>`;
   }
   if(st.skill==='block'){
     return head('Block · <b>#'+st.player+'</b> · result?')+`<div class="grid g2"><button class="btn big good" data-res="kill">Kill</button><button class="btn big bad" data-res="error">Error</button></div>`;
@@ -795,6 +796,7 @@ screen.addEventListener('click',e=>{
   if(d.player!==undefined){st.player=Number(d.player);if(st.skill==='fault'){record({skill:'fault',kind:st.kind,player:st.player||null});return}if(st.skill==='block'){record({skill:'block',player:st.player,result:'kill'});return}render();return}
   if(d.set!==undefined){st.setLoc=d.set||null;render();return}
   if(d.shot!==undefined){if(st.skill==='attack'&&st.kill){const ev={skill:'attack',player:st.player,result:'kill'};if(d.shot)ev.shot=d.shot;if(st.setLoc)ev.setLoc=st.setLoc;record(ev);return}st.shot=d.shot||null;render();return}
+  if(d.rating==='op'){record({skill:'pass',player:st.player,rating:1,overpass:true});return}
   if(d.rating!==undefined){const rv=Number(d.rating);record(rv===0?{skill:'pass',player:st.player,rating:0,aced:true}:{skill:'pass',player:st.player,rating:rv});return}
   if(d.res&&st.skill==='attack'&&d.res==='kill'&&!quick&&!st.kill){st.kill=true;render();return}
   if(d.res){const ev={skill:st.skill,player:st.player,result:d.res};if(st.skill==='attack'){if(st.setLoc)ev.setLoc=st.setLoc;if(st.shot)ev.shot=st.shot}record(ev)}
