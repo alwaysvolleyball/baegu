@@ -84,6 +84,7 @@ button:focus-visible,label:focus-within{outline:2px solid var(--navy);outline-of
 .lbl.side.opp i{background:var(--navy)}
 .mline{font-size:12px;color:var(--muted);margin:-6px 0 0}
 .rsel{display:grid;grid-template-columns:2fr 1fr;gap:8px}
+.reditbar{display:flex;justify-content:flex-end;margin-top:-8px}.redit{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px;background:var(--surface-2)}.rerow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.rerow label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);flex:1;min-width:130px}.rerow b{min-width:48px}.rerow .link{margin-left:auto}.rerow small{margin-left:auto;color:var(--muted)}
 .rsel label{display:flex;flex-direction:column;gap:4px;font:600 11px var(--body);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 .rsel select{font:500 14px var(--body);color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:9px 8px;min-width:0;width:100%;text-transform:none;letter-spacing:0}
 .seg.sets{grid-template-columns:repeat(auto-fit,minmax(60px,1fr))}
@@ -563,6 +564,28 @@ const pct=(a,b)=>b?Math.round(a/b*100)+'%':'–';
 function repMatch(){if(S.reportSrc==='sample')return null;if(S.reportSrc==='live'||S.reportSrc===S.mid)return snapMatch();return HIST.find(h=>h.id===S.reportSrc)||snapMatch()}
 function setsLine(m){const a=m.sets.map(x=>x.us+'–'+x.them);if(m.cur&&(m.cur.us||m.cur.them))a.push(m.cur.us+'–'+m.cur.them+(m.id===S.mid?' (now)':''));return a.join(', ')}
 function reportEvents(){const m=repMatch();const ev=m?m.events:SAMPLE.events;return S.rSet==='all'?ev:ev.filter(e=>e.set===S.rSet)}
+function setList(m){const L=m.sets.map((x,i)=>({k:i+1,us:x.us,them:x.them,done:true}));if(m.cur&&(m.cur.us||m.cur.them||m.events.some(e=>e.set===m.set)))L.push({k:m.set,us:m.cur.us,them:m.cur.them,done:false});return L}
+function editPanel(m,live){const inp='style="width:56px;min-height:40px;font-size:16px;text-align:center;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)"';
+  const rows=setList(m).map(x=>`<div class="rerow"><b>Set ${x.k}</b><input ${inp} inputmode="numeric" id="re-us${x.k}" value="${x.us}" aria-label="Set ${x.k} ${esc(m.us)} score"><span>–</span><input ${inp} inputmode="numeric" id="re-th${x.k}" value="${x.them}" aria-label="Set ${x.k} ${esc(m.them)} score">${live&&!x.done?'<small>in play</small>':`<button class="link ${S.reConf==='s'+x.k?'warn':''}" data-re="rmset" data-k="${x.k}">${S.reConf==='s'+x.k?'Tap again to remove':'Remove set'}</button>`}</div>`).join('')||'<p class="mline">No sets yet.</p>';
+  return `<div class="redit"><div class="rerow"><label>Opponent<input id="re-them" value="${esc(m.them)}" style="min-height:40px;font-size:16px;border:1px solid var(--line);border-radius:8px;padding:0 8px;background:var(--surface);color:var(--ink)"></label><label>Date<input type="date" id="re-date" value="${esc(m.date)}" style="min-height:40px;font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)"></label></div>
+    ${rows}<div class="rerow"><button class="btn" data-re="save" style="min-height:44px;flex:1">Save changes</button>${live?'':`<button class="btn bad" data-re="rmmatch" style="min-height:44px;flex:1">${S.reConf==='m'?'Tap again to delete':'Delete match'}</button>`}</div>
+    ${live?'<p class="mline">This is the match in progress. To wipe it, use Reset on the Match tab.</p>':''}</div>`}
+function putMatch(m,live){if(live){S.events=m.events;S.sets=m.sets;S.set=m.set;S.us=m.cur.us;S.them=m.cur.them;S.date=m.date;TEAM.them=m.them;saveTeam();saveMatch();return}
+  const i=HIST.findIndex(h=>h.id===m.id);if(i>=0)HIST[i]=m;try{localStorage.setItem('courtside-matches',JSON.stringify(HIST))}catch(e){}if(CDB)cloudMatch(m)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-re]');if(!b)return;const a=b.dataset.re;
+  if(a==='open'){S.rEdit=!S.rEdit;S.reConf=null;render();return}
+  const m0=repMatch();if(!m0)return;const live=m0.id===S.mid;const m=JSON.parse(JSON.stringify(m0));m.cur=m.cur||{us:0,them:0};
+  if(a==='save'){const num=id=>{const v=document.getElementById(id);const n=parseInt(v&&v.value,10);return isFinite(n)&&n>=0&&n<100?n:null};
+    for(const x of setList(m)){const u=num('re-us'+x.k),t=num('re-th'+x.k);if(u===null||t===null){toast('Set '+x.k+' needs scores from 0 to 99');return}if(x.done)m.sets[x.k-1]={us:u,them:t};else m.cur={us:u,them:t}}
+    m.them=(document.getElementById('re-them').value.trim()||m.them);m.date=document.getElementById('re-date').value||m.date;
+    putMatch(m,live);S.reConf=null;addLog('ok','Match edited · vs '+m.them+' · '+setsLine(m));toast('Changes saved');render();return}
+  if(a==='rmset'){const k=Number(b.dataset.k);if(S.reConf!=='s'+k){S.reConf='s'+k;render();return}
+    m.events=m.events.filter(x=>x.set!==k).map(x=>x.set>k?Object.assign(x,{set:x.set-1}):x);
+    if(k<=m.sets.length){m.sets.splice(k-1,1);m.set=Math.max(1,m.set-1)}else{m.cur={us:0,them:0};if(!live&&m.sets.length&&m.set>1)m.set=m.sets.length}
+    putMatch(m,live);S.reConf=null;S.rSet='all';addLog('warn','Set '+k+' removed · vs '+m.them);toast('Set '+k+' removed');render();return}
+  if(a==='rmmatch'&&!live){if(S.reConf!=='m'){S.reConf='m';render();return}
+    HIST=HIST.filter(h=>h.id!==m.id);try{localStorage.setItem('courtside-matches',JSON.stringify(HIST))}catch(x){}if(CDB)try{CDB.doc('matches/m'+m.id).delete().catch(()=>{})}catch(x){}
+    S.reportSrc='live';S.rSet='all';S.reConf=null;S.rEdit=false;addLog('warn','Match deleted · vs '+m.them);toast('Match deleted');render()}});
 function reportView(){
   const m=repMatch(),live=!!m&&m.id===S.mid,nSets=m?m.set:1;if(S.rSet!=='all'&&S.rSet>nSets)S.rSet='all';
   const src=reportEvents();
@@ -571,7 +594,7 @@ function reportView(){
   const lab=h=>niceDate(h.date)+' · vs '+h.them+(setsLine(h)?' · '+setsLine(h):'');
   const msel=`<select id="r-match" aria-label="Match">${opt('live','Current match · '+niceDate(S.date)+' vs '+TEAM.them,live)}${past.map(h=>opt('h'+h.id,lab(h),m&&!live&&m.id===h.id)).join('')}${opt('sample','Sample match '+SAMPLE.us+'–'+SAMPLE.them,!m)}</select>`;
   const ssel=`<select id="r-set" aria-label="Set"${nSets>1?'':' disabled'}>${opt('all','All sets',S.rSet==='all')}${m?Array.from({length:nSets},(_,i)=>opt(i+1,'Set '+(i+1),S.rSet===i+1)).join(''):''}</select>`;
-  const setBtns='';
+  const setBtns=m?`<div class="reditbar"><button class="link" data-re="open">${S.rEdit?'Close edit':'Edit match & sets'}</button></div>`+(S.rEdit?editPanel(m,live):''):'';
   const mline=m?`<p class="mline">${esc(niceDate(m.date))} · ${esc(m.us)} vs ${esc(m.them)}${live?' · Set '+S.set:''}${setsLine(m)?' · sets '+esc(setsLine(m)):''}${m.events.length?'':' · no taps yet'}</p>`:'<p class="mline">Sample match with made-up numbers</p>';
   const ro=m?m.roster:DEF;const s=stats(src,ro);const THEM=m?m.them:'Opponent';
   const weakest=s.R.map((x,i)=>({i,v:x.so?x.soW/x.so:1})).sort((a,b)=>a.v-b.v)[0].i;
@@ -721,7 +744,8 @@ var RL=null;try{const r=JSON.parse(localStorage.getItem('baegu-rallies')||'null'
 function saveRL(){try{localStorage.setItem('baegu-rallies',JSON.stringify(RL))}catch(e){}}
 function rallyBar(){const el=document.getElementById('rallybar');el.hidden=!RL||!vidOn||S.tab!=='match'||simple();if(el.hidden)return;
   const R=RL.rallies,r=R[RL.i]||R[0],live=R.filter(x=>x.ok!==false).length;
-  el.innerHTML=`<b>Rally ${RL.i+1} / ${R.length}</b><span>${fmt(Math.round(r.s))}–${fmt(Math.round(r.e))}${r.ok===false?' · <span class="no">not a rally</span>':''}</span><span class="sp"></span><label><input type="checkbox" id="rskip" ${RL.skip?'checked':''}>Skip dead time</label><span class="rbreak"></span><button class="sbtn" id="rprev" aria-label="Previous rally">◀</button><button class="sbtn" id="rplay">Play rally</button><button class="sbtn" id="rnext" aria-label="Next rally">▶</button><button class="sbtn" id="rno">${r.ok===false?'Undo':'Not a rally'}</button><button class="sbtn" id="rclear" aria-label="Remove rally list">✕</button>`}
+  const nR=R.filter(x=>!x.k).length,ri=R.slice(0,RL.i+1).filter(x=>!x.k).length;
+  el.innerHTML=`<b>${r.k?(r.k==='sub'?'Sub':'Timeout')+' · check who came on':'Rally '+ri+' / '+nR}</b><span>${fmt(Math.round(r.s))}–${fmt(Math.round(r.e))}${r.ok===false?' · <span class="no">not a rally</span>':''}</span><span class="sp"></span><label><input type="checkbox" id="rskip" ${RL.skip?'checked':''}>Skip dead time</label><span class="rbreak"></span><button class="sbtn" id="rprev" aria-label="Previous rally">◀</button><button class="sbtn" id="rplay">Play rally</button><button class="sbtn" id="rnext" aria-label="Next rally">▶</button><button class="sbtn" id="rno">${r.ok===false?'Undo':'Not a rally'}</button><button class="sbtn" id="rclear" aria-label="Remove rally list">✕</button>`}
 function rallyGo(i,play=true){if(!RL)return;const R=RL.rallies;i=Math.max(0,Math.min(R.length-1,i));RL.i=i;saveRL();vid.currentTime=Math.max(0,R[i].s-2);if(play)vid.play().catch(()=>{});rallyBar()}
 function rallyStep(d){if(!RL)return;const R=RL.rallies;let i=RL.i+d;while(i>=0&&i<R.length&&R[i].ok===false)i+=d;if(i<0||i>=R.length){toast(d>0?'Last rally':'First rally');return}rallyGo(i)}
 document.getElementById('rallybar').addEventListener('click',e=>{const id=e.target.id;if(id==='rprev')rallyStep(-1);if(id==='rnext')rallyStep(1);if(id==='rplay')rallyGo(RL.i);
@@ -729,9 +753,10 @@ document.getElementById('rallybar').addEventListener('click',e=>{const id=e.targ
   if(id==='rclear'){RL=null;try{localStorage.removeItem('baegu-rallies')}catch(e){}rallyBar()}});
 document.getElementById('rallybar').addEventListener('change',e=>{if(e.target.id==='rskip'){RL.skip=e.target.checked;saveRL()}});
 document.getElementById('rfile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;menu(false);f.text().then(t=>{const d=JSON.parse(t);if(!d||!Array.isArray(d.rallies)||!d.rallies.length)throw 0;
-  RL={match:String(d.match||f.name),rallies:d.rallies.map(r=>({s:+r.s,e:+r.e,ok:null})).filter(r=>r.e>r.s).sort((a,b)=>a.s-b.s),i:0,skip:true};saveRL();addLog('ok','Rally list loaded · '+RL.rallies.length+' rallies');toast(RL.rallies.length+' rallies loaded'+(vidOn?'':'. Now load the video'));if(vidOn)rallyGo(0,false);else rallyBar()}).catch(()=>{toast('That is not a Baegu rally list');addLog('err','Rally list could not be read')});e.target.value=''});
-vid.addEventListener('timeupdate',()=>{if(!RL)return;const R=RL.rallies,t=vid.currentTime;let j=R.findIndex(x=>x.ok!==false&&x.e+3>=t);if(j<0)return;
-  if(RL.skip&&!vid.paused&&R[j].s-2>t+1)vid.currentTime=R[j].s-2;if(j!==RL.i){RL.i=j;saveRL();rallyBar()}});
+  RL={match:String(d.match||f.name),rallies:d.rallies.map(r=>({s:+r.s,e:+r.e,ok:null,k:r.k==='sub'||r.k==='timeout'?r.k:undefined})).filter(r=>r.e>r.s).sort((a,b)=>a.s-b.s),i:0,skip:true};saveRL();addLog('ok','Rally list loaded · '+RL.rallies.length+' rallies');toast(RL.rallies.length+' rallies loaded'+(vidOn?'':'. Now load the video'));if(vidOn)rallyGo(0,false);else rallyBar()}).catch(()=>{toast('That is not a Baegu rally list');addLog('err','Rally list could not be read')});e.target.value=''});
+vid.addEventListener('timeupdate',()=>{if(!RL)return;const R=RL.rallies,t=vid.currentTime;let j=-1;for(let k=0;k<R.length;k++)if(R[k].ok!==false&&R[k].s-2<=t+0.5)j=k;
+  if(j<0||t>R[j].e+3){let n=j+1;while(n<R.length&&R[n].ok===false)n++;if(n>=R.length)return;if(RL.skip&&!vid.paused&&R[n].s-2>t+1)vid.currentTime=R[n].s-2;j=n}
+  if(j!==RL.i){RL.i=j;saveRL();rallyBar()}});
 document.getElementById('ovbtn').addEventListener('click',()=>{S.overlay=!S.overlay;updateVideo()});
 document.getElementById('vfile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;menu(false);S.yt=null;S.ytAsk=false;vid.src=URL.createObjectURL(f);vid.addEventListener('loadedmetadata',()=>vhAdd(f.name,vid.duration),{once:true});vid.hidden=false;vidOn=true;S.clock=0;addLog('ok','Video loaded · '+f.name);toast('Video loaded');updateVideo();ytBar();if(RL)rallyGo(RL.i||0,false)});
 vid.addEventListener('error',()=>{if(!vidOn)return;vidOn=false;vid.hidden=true;addLog('err','Video could not play · try an MP4 file');toast('That video format did not play');updateVideo()});
