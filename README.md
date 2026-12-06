@@ -9,7 +9,7 @@ Volleyball stat tracking for coaches. Single-page web app, installable on a phon
 
 ## v1.3.0 (Dec 5, 2026)
 
-- New volleyball icon shape (same dark background and orange lines, panel layout like a classic ball).
+- New app icon: Isaac's orange volleyball on the dark rounded square.
 - Fills the whole phone screen (no card frame on phones).
 - Removed the mockup intro text.
 
