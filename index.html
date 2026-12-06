@@ -715,7 +715,7 @@ function render(){
 /* ---------- events ---------- */
 function menuOpen(o){const t=document.getElementById('tabs'),b=document.getElementById('burger');t.hidden=!o;b.setAttribute('aria-expanded',o);b.setAttribute('aria-label',o?'Close menu':'Menu')}
 document.getElementById('burger').addEventListener('click',()=>menuOpen(document.getElementById('tabs').hidden));
-document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.tab=b.dataset.tab;menuOpen(false);render()});
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.tab=b.dataset.tab;render()});
 screen.addEventListener('change',e=>{if(e.target.id==='r-match'){const v=e.target.value;S.reportSrc=v==='live'||v==='sample'?v:Number(v.slice(1));S.rSet='all';render();return}if(e.target.id==='r-set'){S.rSet=e.target.value==='all'?'all':Number(e.target.value);render();return}if(e.target.id!=='mdate')return;if(!e.target.value){e.target.value=S.date;return}S.date=e.target.value;addLog('ok','Match date set · '+S.date);toast('Date: '+niceDate(S.date))});
 screen.addEventListener('change',e=>{if(e.target.id!=='t-us')return;const v=e.target.value;if(v==='__new'){document.getElementById('newteam').hidden=false;const n=document.getElementById('nt-name');n.value='';n.focus();return}if(S.events.length&&S.started){toast('End this match before switching teams');e.target.value=ACTIVE;return}useTeam(v);toast('Team: '+TEAM.us);render()});
 screen.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;
