@@ -9,7 +9,7 @@ Volleyball stat tracking for coaches. Single-page web app, installable on a phon
 
 ## v1.3.0 (Dec 5, 2026)
 
-- New volleyball icon (orange ball with white panel lines).
+- New volleyball icon shape (same dark background and orange lines, panel layout like a classic ball).
 - Fills the whole phone screen (no card frame on phones).
 - Removed the mockup intro text.
 
