@@ -691,9 +691,10 @@ function render(){
 }
 
 /* ---------- events ---------- */
-function setMenu(open){const t=document.getElementById('tabs'),m=document.getElementById('menubtn');t.hidden=!open;m.setAttribute('aria-expanded',open)}
+function setMenu(open){const t=document.getElementById('tabs'),m=document.getElementById('menubtn');t.hidden=!open;m.setAttribute('aria-expanded',open);try{localStorage.setItem('baegu-menu',open?'1':'0')}catch(e){}}
+try{if(localStorage.getItem('baegu-menu')==='1')setMenu(true)}catch(e){}
 document.getElementById('menubtn').addEventListener('click',()=>setMenu(document.getElementById('tabs').hidden));
-document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.tab=b.dataset.tab;setMenu(false);render()});
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.tab=b.dataset.tab;render()});
 screen.addEventListener('change',e=>{if(e.target.id==='imp'){const f=e.target.files&&e.target.files[0];if(f)importMatch(f);e.target.value='';return}if(e.target.id==='r-match'){const v=e.target.value;S.reportSrc=v==='live'||v==='sample'?v:Number(v.slice(1));S.rSet='all';render();return}if(e.target.id==='r-set'){S.rSet=e.target.value==='all'?'all':Number(e.target.value);render();return}if(e.target.id!=='mdate')return;if(!e.target.value){e.target.value=S.date;return}S.date=e.target.value;addLog('ok','Match date set · '+S.date);toast('Date: '+niceDate(S.date))});
 screen.addEventListener('change',e=>{if(e.target.id!=='t-us')return;const v=e.target.value;if(v==='__new'){document.getElementById('newteam').hidden=false;const n=document.getElementById('nt-name');n.value='';n.focus();return}if(S.events.length&&S.started){toast('End this match before switching teams');e.target.value=ACTIVE;return}useTeam(v);toast('Team: '+TEAM.us);render()});
 screen.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;

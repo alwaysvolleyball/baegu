@@ -10,7 +10,7 @@ Volleyball stat tracking for coaches. Single-page web app, installable on a phon
 ## v1.4.0 (Dec 5, 2026)
 
 - Report: Send Match shares the selected match as a small file (text, email, AirDrop); Import Match adds a file another coach sent. Imported matches show who sent them; re-importing the same match is ignored.
-- ☰ menu left of the Baegu name opens the Team / Match / Report / Log tabs just below the header (tab bar no longer at the bottom); picking a tab closes it.
+- ☰ menu left of the Baegu name opens the Team / Match / Report / Log tabs just below the header (tab bar no longer at the bottom) and stays open until you tap ☰ again (remembered on the device).
 
 ## v1.3.0 (Dec 5, 2026)
 
