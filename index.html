@@ -42,7 +42,12 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14p
 .toggle{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);cursor:pointer;user-select:none}
 .toggle input{accent-color:var(--accent);width:16px;height:16px}
 .screen{flex:1;display:flex;flex-direction:column;min-height:0}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line)}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line);background:var(--surface)}
+.tabs[hidden]{display:none}
+.brand{display:flex;align-items:center;gap:10px}
+.menubtn{width:36px;height:36px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;cursor:pointer;padding:0}
+.menubtn span{display:block;width:16px;height:2px;border-radius:2px;background:var(--ink);transition:transform .15s,opacity .15s}
+.menubtn[aria-expanded="true"] span:nth-child(1){transform:translateY(6px) rotate(45deg)}.menubtn[aria-expanded="true"] span:nth-child(2){opacity:0}.menubtn[aria-expanded="true"] span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
 .tabs button{background:none;border:0;padding:12px 4px 14px;font:600 12px var(--body);color:var(--muted);cursor:pointer;letter-spacing:.04em;text-transform:uppercase}
 .tabs button[aria-selected="true"]{color:var(--accent);box-shadow:inset 0 3px 0 var(--accent)}
 button:focus-visible,label:focus-within{outline:2px solid var(--navy);outline-offset:2px}
@@ -223,9 +228,15 @@ th{font-size:10.5px;color:var(--muted);font-weight:600;text-transform:uppercase;
 
 <div class="app">
   <div class="top">
-    <h1>Baegu <span class="ver">v1.4.0</span></h1>
+    <div class="brand"><button class="menubtn" id="menubtn" aria-label="Menu" aria-expanded="false" aria-controls="tabs"><span></span><span></span><span></span></button><h1>Baegu <span class="ver">v1.4.0</span></h1></div>
     <div class="seg modeseg" id="modeseg"><button data-mode="simple">Simple</button><button data-mode="advanced">Advanced</button></div>
   </div>
+  <nav class="tabs" id="tabs" role="tablist" hidden>
+    <button role="tab" data-tab="team" aria-selected="false">Team</button>
+    <button role="tab" data-tab="match" aria-selected="true">Match</button>
+    <button role="tab" data-tab="report" aria-selected="false">Report</button>
+    <button role="tab" data-tab="log" aria-selected="false">Log</button>
+  </nav>
   <div class="video" id="video">
     <video id="vid" playsinline controls hidden></video>
     <div id="court"></div>
@@ -235,12 +246,6 @@ th{font-size:10.5px;color:var(--muted);font-weight:600;text-transform:uppercase;
   <div class="ytbar" id="ytbar"></div>
   <div class="rallybar" id="rallybar" hidden></div>
   <div class="screen" id="screen"></div>
-  <nav class="tabs" role="tablist">
-    <button role="tab" data-tab="team" aria-selected="false">Team</button>
-    <button role="tab" data-tab="match" aria-selected="true">Match</button>
-    <button role="tab" data-tab="report" aria-selected="false">Report</button>
-    <button role="tab" data-tab="log" aria-selected="false">Log</button>
-  </nav>
 </div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -686,7 +691,9 @@ function render(){
 }
 
 /* ---------- events ---------- */
-document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.tab=b.dataset.tab;render()});
+function setMenu(open){const t=document.getElementById('tabs'),m=document.getElementById('menubtn');t.hidden=!open;m.setAttribute('aria-expanded',open)}
+document.getElementById('menubtn').addEventListener('click',()=>setMenu(document.getElementById('tabs').hidden));
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.tab=b.dataset.tab;setMenu(false);render()});
 screen.addEventListener('change',e=>{if(e.target.id==='imp'){const f=e.target.files&&e.target.files[0];if(f)importMatch(f);e.target.value='';return}if(e.target.id==='r-match'){const v=e.target.value;S.reportSrc=v==='live'||v==='sample'?v:Number(v.slice(1));S.rSet='all';render();return}if(e.target.id==='r-set'){S.rSet=e.target.value==='all'?'all':Number(e.target.value);render();return}if(e.target.id!=='mdate')return;if(!e.target.value){e.target.value=S.date;return}S.date=e.target.value;addLog('ok','Match date set · '+S.date);toast('Date: '+niceDate(S.date))});
 screen.addEventListener('change',e=>{if(e.target.id!=='t-us')return;const v=e.target.value;if(v==='__new'){document.getElementById('newteam').hidden=false;const n=document.getElementById('nt-name');n.value='';n.focus();return}if(S.events.length&&S.started){toast('End this match before switching teams');e.target.value=ACTIVE;return}useTeam(v);toast('Team: '+TEAM.us);render()});
 screen.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;
