@@ -34,6 +34,8 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14p
 .intro{max-width:420px;margin:0 auto 12px;color:var(--muted);font-size:13px;line-height:1.45}
 .intro b{color:var(--ink)}
 .app{max-width:420px;margin:0 auto;background:var(--surface);border:1px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;min-height:760px}
+/* Phones: fill the whole screen, no card frame */
+@media (max-width:500px){body{margin:0;padding:0;background:var(--surface)}.app{max-width:none;min-height:100vh;min-height:100dvh;border:0;border-radius:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}}
 .top{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line);gap:8px}
 .top h1{font-family:var(--display);font-size:20px;font-weight:700;letter-spacing:.02em;margin:0;text-transform:uppercase}
 .top h1 .ver{font:500 11px var(--body);color:var(--muted);text-transform:none;letter-spacing:0;vertical-align:middle}
@@ -218,11 +220,9 @@ th{font-size:10.5px;color:var(--muted);font-weight:600;text-transform:uppercase;
 .report-btn{align-self:flex-start}
 </style>
 
-<p class="intro"><b>Clickable mockup, sample data.</b> Tap through a rally on the Match tab: pick a skill, then a player, then the result (attacks also ask for the shot). Points are scored automatically on aces, kills and errors. Report and Log update as you tap. Enter your own roster in the Team tab, and use Load video to tap along with a video file or a YouTube link.</p>
-
 <div class="app">
   <div class="top">
-    <h1>Baegu <span class="ver">v1.2.0</span></h1>
+    <h1>Baegu <span class="ver">v1.3.0</span></h1>
     <div class="seg modeseg" id="modeseg"><button data-mode="simple">Simple</button><button data-mode="advanced">Advanced</button></div>
   </div>
   <div class="video" id="video">
@@ -323,7 +323,7 @@ const niceDate=s=>{try{return new Date(s+'T12:00:00').toLocaleDateString(undefin
 const S={started:false,askServe:false,mid:Date.now(),date:today(),set:1,sets:[],rSet:'all',confirmEnd:false,yt:null,clockRun:true,tab:'match',reportSrc:'live',court:LINEUP.slice(),events:[],us:0,them:0,r:0,serving:true,step:null,history:[],overlay:false,clock:0,
   log:[{t:'0:00',k:'ok',m:'Match started · video recording'},{t:'0:00',k:'ok',m:'Lineup loaded · rotation 1, we serve'},{t:'0:00',k:'warn',m:'Wifi weak · taps save on phone, sync later'}]};
 let quick=false;
-/* Build flag: the live app (v1.2.0) is Simple only; the v2 beta sets this to false to offer Advanced too. */
+/* Build flag: the live app (v1.3.0) is Simple only; the v2 beta sets this to false to offer Advanced too. */
 const SIMPLE_ONLY=true;
 S.mode='advanced';try{if(localStorage.getItem('courtside-mode')==='simple')S.mode='simple'}catch(e){}
 if(SIMPLE_ONLY){S.mode='simple';document.getElementById('modeseg').hidden=true}
