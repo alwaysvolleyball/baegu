@@ -1,11 +1,15 @@
 # Baegu
 
-Version: **v1.3.0** (Dec 2026)
+Version: **v1.4.0** (Dec 2026)
 
 Volleyball stat tracking for coaches. Single-page web app, installable on a phone (Add to Home Screen) and works offline after the first visit.
 
 - `index.html` is the whole app. Data (team, matches) is saved in the browser on each device.
 - Hosted with GitHub Pages from the `main` branch root.
+
+## v1.4.0 (Dec 5, 2026)
+
+- Report: Send Match shares the selected match as a small file (text, email, AirDrop); Import Match adds a file another coach sent. Imported matches show who sent them; re-importing the same match is ignored.
 
 ## v1.3.0 (Dec 5, 2026)
 

@@ -84,6 +84,7 @@ button:focus-visible,label:focus-within{outline:2px solid var(--navy);outline-of
 .lbl.side{display:flex;align-items:center;gap:6px;margin-top:2px}
 .lbl.side i{width:8px;height:8px;border-radius:50%;background:var(--accent)}
 .lbl.side.opp i{background:var(--navy)}
+.xfer{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.xfer .btn{min-height:52px;font-size:14px;flex-direction:column;gap:1px}.xfer .btn small{font-size:10px}
 .mline{font-size:12px;color:var(--muted);margin:-6px 0 0}
 .rsel{display:grid;grid-template-columns:2fr 1fr;gap:8px}
 .rsel label{display:flex;flex-direction:column;gap:4px;font:600 11px var(--body);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
@@ -222,7 +223,7 @@ th{font-size:10.5px;color:var(--muted);font-weight:600;text-transform:uppercase;
 
 <div class="app">
   <div class="top">
-    <h1>Baegu <span class="ver">v1.3.0</span></h1>
+    <h1>Baegu <span class="ver">v1.4.0</span></h1>
     <div class="seg modeseg" id="modeseg"><button data-mode="simple">Simple</button><button data-mode="advanced">Advanced</button></div>
   </div>
   <div class="video" id="video">
@@ -270,6 +271,17 @@ var CDB=null;function cloudMatch(m){if(CDB&&m)CDB.doc('matches/m'+m.id).set(JSON
 function cloudTeams(){if(CDB)CDB.doc('teams/all').set(JSON.parse(JSON.stringify({teams:TEAMS,active:ACTIVE}))).catch(()=>{})}
 (async()=>{try{const db=await window.claude?.use?.('db');if(!db)return;CDB=db;HIST.forEach(cloudMatch);cloudTeams()}catch(e){}})();
 function saveMatch(){if(!S.events.length)return;const m=snapMatch(),i=HIST.findIndex(h=>h.id===S.mid);if(i>=0)HIST[i]=m;else HIST.push(m);HIST=HIST.slice(-40);try{localStorage.setItem('courtside-matches',JSON.stringify(HIST))}catch(e){}if(CDB){clearTimeout(saveMatch._t);saveMatch._t=setTimeout(()=>cloudMatch(m),3000)}}
+/* Send / import a match between coaches (no accounts): a small .json file shared by text, email or AirDrop. */
+async function sendMatch(m){let who='';try{who=localStorage.getItem('baegu-name')||''}catch(e){}who=(prompt('Your name (so the other coach knows who sent it):',who)||'').trim();try{if(who)localStorage.setItem('baegu-name',who)}catch(e){}
+  const data=JSON.stringify({baegu:1,from:who,match:m});const name='baegu-'+m.date+'-'+(m.them||'match').replace(/[^a-z0-9]+/gi,'-')+'.json';
+  const file=new File([data],name,{type:'application/json'});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Baegu match',text:'Baegu match: '+m.us+' vs '+m.them+' ('+m.date+')'});addLog('ok','Match sent · '+name);return}}catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();addLog('ok','Match file saved · '+name);toast('Match file saved. Send it to the other coach.')}
+function importMatch(f){const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result);const m=d&&d.match;if(!m||!Array.isArray(m.events)||!m.date)throw 0;
+  m.from=String(d.from||'another coach').slice(0,30);const dup=HIST.find(h=>h.date===m.date&&h.them===m.them&&h.events.length===m.events.length&&JSON.stringify(h.sets)===JSON.stringify(m.sets));
+  if(dup){S.reportSrc=dup.id;toast('Already imported');render();return}
+  if(HIST.some(h=>h.id===m.id)||m.id===S.mid)m.id=Date.now();HIST.push(m);HIST=HIST.slice(-40);try{localStorage.setItem('courtside-matches',JSON.stringify(HIST))}catch(e){}cloudMatch(m);
+  S.reportSrc=m.id;S.rSet='all';addLog('ok','Match imported from '+m.from);toast('Match imported from '+m.from);render()}catch(e){addLog('err','Import failed · not a Baegu match file');toast('That file is not a Baegu match')}};rd.readAsText(f)}
 const byNum=n=>ROSTER.find(p=>p.n===n)||{n,name:'#'+n,pos:''};
 // position p (1..6) in rotation r (0..5)
 const libero=()=>ROSTER.find(p=>p.pos==='L'&&!S.court.includes(p.n));
@@ -323,7 +335,7 @@ const niceDate=s=>{try{return new Date(s+'T12:00:00').toLocaleDateString(undefin
 const S={started:false,askServe:false,mid:Date.now(),date:today(),set:1,sets:[],rSet:'all',confirmEnd:false,yt:null,clockRun:true,tab:'match',reportSrc:'live',court:LINEUP.slice(),events:[],us:0,them:0,r:0,serving:true,step:null,history:[],overlay:false,clock:0,
   log:[{t:'0:00',k:'ok',m:'Match started · video recording'},{t:'0:00',k:'ok',m:'Lineup loaded · rotation 1, we serve'},{t:'0:00',k:'warn',m:'Wifi weak · taps save on phone, sync later'}]};
 let quick=false;
-/* Build flag: the live app (v1.3.0) is Simple only; the v2 beta sets this to false to offer Advanced too. */
+/* Build flag: the live app (v1.4.0) is Simple only; the v2 beta sets this to false to offer Advanced too. */
 const SIMPLE_ONLY=true;
 S.mode='advanced';try{if(localStorage.getItem('courtside-mode')==='simple')S.mode='simple'}catch(e){}
 if(SIMPLE_ONLY){S.mode='simple';document.getElementById('modeseg').hidden=true}
@@ -565,7 +577,7 @@ function reportView(){
   const src=reportEvents();
   const past=HIST.filter(h=>h.id!==S.mid).slice().reverse();
   const opt=(v,t,sel)=>`<option value="${v}"${sel?' selected':''}>${esc(t)}</option>`;
-  const lab=h=>niceDate(h.date)+' · vs '+h.them+(setsLine(h)?' · '+setsLine(h):'');
+  const lab=h=>niceDate(h.date)+' · vs '+h.them+(h.from?' · from '+h.from:'')+(setsLine(h)?' · '+setsLine(h):'');
   const msel=`<select id="r-match" aria-label="Match">${opt('live','Current match · '+niceDate(S.date)+' vs '+TEAM.them,live)}${past.map(h=>opt('h'+h.id,lab(h),m&&!live&&m.id===h.id)).join('')}${opt('sample','Sample match '+SAMPLE.us+'–'+SAMPLE.them,!m)}</select>`;
   const ssel=`<select id="r-set" aria-label="Set"${nSets>1?'':' disabled'}>${opt('all','All sets',S.rSet==='all')}${m?Array.from({length:nSets},(_,i)=>opt(i+1,'Set '+(i+1),S.rSet===i+1)).join(''):''}</select>`;
   const setBtns='';
@@ -577,6 +589,7 @@ function reportView(){
   screen.innerHTML=`<div class="rep">
     <div class="rsel"><label>Match${msel}</label><label>Set${ssel}</label></div>
     ${mline}${setBtns}
+    <div class="xfer"><button class="btn" data-act="send-match" ${m&&m.events.length?'':'disabled'}>Send Match<small>Share To Another Coach</small></button><label class="btn">Import Match<small>Add A Match You Were Sent</small><input type="file" id="imp" accept=".json,application/json" hidden></label></div>
     <div class="heads">
       <div class="head"><small>Serve in</small><b>${pct(s.srvIn,s.srv)}</b><span>${s.srvIn} of ${s.srv} serves</span></div>
       <div class="head"><small>Kills</small><b>${s.kills}</b><span>${s.ak} attack · ${s.bk} block</span></div>
@@ -674,7 +687,7 @@ function render(){
 
 /* ---------- events ---------- */
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.tab=b.dataset.tab;render()});
-screen.addEventListener('change',e=>{if(e.target.id==='r-match'){const v=e.target.value;S.reportSrc=v==='live'||v==='sample'?v:Number(v.slice(1));S.rSet='all';render();return}if(e.target.id==='r-set'){S.rSet=e.target.value==='all'?'all':Number(e.target.value);render();return}if(e.target.id!=='mdate')return;if(!e.target.value){e.target.value=S.date;return}S.date=e.target.value;addLog('ok','Match date set · '+S.date);toast('Date: '+niceDate(S.date))});
+screen.addEventListener('change',e=>{if(e.target.id==='imp'){const f=e.target.files&&e.target.files[0];if(f)importMatch(f);e.target.value='';return}if(e.target.id==='r-match'){const v=e.target.value;S.reportSrc=v==='live'||v==='sample'?v:Number(v.slice(1));S.rSet='all';render();return}if(e.target.id==='r-set'){S.rSet=e.target.value==='all'?'all':Number(e.target.value);render();return}if(e.target.id!=='mdate')return;if(!e.target.value){e.target.value=S.date;return}S.date=e.target.value;addLog('ok','Match date set · '+S.date);toast('Date: '+niceDate(S.date))});
 screen.addEventListener('change',e=>{if(e.target.id!=='t-us')return;const v=e.target.value;if(v==='__new'){document.getElementById('newteam').hidden=false;const n=document.getElementById('nt-name');n.value='';n.focus();return}if(S.events.length&&S.started){toast('End this match before switching teams');e.target.value=ACTIVE;return}useTeam(v);toast('Team: '+TEAM.us);render()});
 screen.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;
   if(b.dataset.act==='nt-cancel'){document.getElementById('newteam').hidden=true;document.getElementById('t-us').value=ACTIVE}
@@ -729,6 +742,7 @@ screen.addEventListener('click',e=>{
   if(d.src){S.reportSrc=d.src;render();return}
   if(d.rset){S.rSet=d.rset==='all'?'all':Number(d.rset);render();return}
   if(d.act==='start-match'){S.askServe=true;render();return}
+  if(d.act==='send-match'){const m=repMatch();if(m&&m.events.length)sendMatch(m);return}
   if(d.act==='end-match'){if(!S.confirmEndM){S.confirmEndM=true;S.confirmEnd=false;render();return}
     if(S.us||S.them)S.sets.push({us:S.us,them:S.them});S.us=0;S.them=0;const old=S.mid,res=S.sets.map(x=>x.us+'–'+x.them).join(', ')||'no sets';const won=S.sets.filter(x=>x.us>x.them).length,lost=S.sets.filter(x=>x.them>x.us).length;
     if(!S.events.length)S.events.push({t:S.clock,set:S.set,skill:'note',auto:true});saveMatch();addLog('ok','Match ended · '+won+'–'+lost+' in sets ('+res+')');
