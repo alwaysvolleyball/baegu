@@ -1,11 +1,17 @@
 # Baegu
 
-Version: **v1.2.0** (Dec 2026)
+Version: **v1.3.0** (Dec 2026)
 
 Volleyball stat tracking for coaches. Single-page web app, installable on a phone (Add to Home Screen) and works offline after the first visit.
 
 - `index.html` is the whole app. Data (team, matches) is saved in the browser on each device.
 - Hosted with GitHub Pages from the `main` branch root.
+
+## v1.3.0 (Dec 5, 2026)
+
+- New volleyball icon (orange ball with white panel lines).
+- Fills the whole phone screen (no card frame on phones).
+- Removed the mockup intro text.
 
 ## v1.2.0 (Dec 1, 2026)
 - Live app is Simple mode only (`SIMPLE_ONLY` in `index.html`; the v2 beta sets it to false).
