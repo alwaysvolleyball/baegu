@@ -1,0 +1,96 @@
+{
+ "match": "North vs Fleetwood set 1",
+ "method": "Claude eyeballed frames 7-2 s before rally end for the final Fleetwood attack (kills/errors only), blind to tags",
+ "reads": [
+  {
+   "e": 945.1,
+   "truth": 12,
+   "res": "kill",
+   "claude": 12
+  },
+  {
+   "e": 977.5,
+   "truth": 6,
+   "res": "kill",
+   "claude": 6
+  },
+  {
+   "e": 1023.4,
+   "truth": 10,
+   "res": "kill",
+   "claude": 10
+  },
+  {
+   "e": 1100.8,
+   "truth": 9,
+   "res": "kill",
+   "claude": 9
+  },
+  {
+   "e": 1146,
+   "truth": 9,
+   "res": "kill",
+   "claude": 9
+  },
+  {
+   "e": 1232.3,
+   "truth": 13,
+   "res": "error",
+   "claude": 13
+  },
+  {
+   "e": 1514.8,
+   "truth": 12,
+   "res": "kill",
+   "claude": 12
+  },
+  {
+   "e": 1622.4,
+   "truth": 12,
+   "res": "error",
+   "claude": 12
+  },
+  {
+   "e": 1831.7,
+   "truth": 7,
+   "res": "kill",
+   "claude": 6
+  },
+  {
+   "e": 1865.5,
+   "truth": 7,
+   "res": "kill",
+   "claude": "OPP"
+  },
+  {
+   "e": 2000.9,
+   "truth": 5,
+   "res": "error",
+   "claude": 10
+  },
+  {
+   "e": 2023.6,
+   "truth": 13,
+   "res": "kill",
+   "claude": null
+  },
+  {
+   "e": 2049.6,
+   "truth": 5,
+   "res": "kill",
+   "claude": null
+  },
+  {
+   "e": 2116.6,
+   "truth": 10,
+   "res": "kill",
+   "claude": 10
+  },
+  {
+   "e": 2144.5,
+   "truth": 12,
+   "res": "error",
+   "claude": 10
+  }
+ ]
+}
