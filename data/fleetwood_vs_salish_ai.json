@@ -1,0 +1,539 @@
+{
+ "id": 1796500000001,
+ "date": "2026-12-12",
+ "us": "Fleetwood",
+ "them": "Salish (set 3)",
+ "set": 1,
+ "sets": [],
+ "cur": {
+  "us": 23,
+  "them": 25
+ },
+ "events": [
+  {
+   "t": 15,
+   "rot": 0,
+   "serving": false,
+   "set": 1,
+   "skill": "rally",
+   "won": false,
+   "auto": true,
+   "ai": true
+  },
+  {
+   "t": 31,
+   "rot": 0,
+   "serving": false,
+   "set": 1,
+   "skill": "rally",
+   "won": false,
+   "auto": true,
+   "ai": true
+  },
+  {
+   "t": 52,
+   "rot": 0,
+   "serving": false,
+   "set": 1,
+   "skill": "rally",
+   "won": true,
+   "auto": true,
+   "ai": true
+  },
+  {
+   "t": 80,
+   "rot": 1,
+   "serving": true,
+   "set": 1,
+   "skill": "rally",
+   "won": true,
+   "auto": true,
+   "ai": true
+  },
+  {
+   "t": 106,
+   "rot": 1,
+   "serving": true,
+   "set": 1,
+   "skill": "rally",
+   "won": true,
+   "auto": true,
+   "ai": true
+  },
+  {
+   "t": 138,
+   "rot": 1,
+   "serving": true,
+   "set": 1,
+   "skill": "rally",
+   "won": true,
+   "auto": true,
+   "ai": true
+  },
+  {
+   "t": 200,
+   "rot": 1,
+   "serving": true,
+   "set": 1,
+   "skill": "rally",
+   "won": false,
+   "auto": true,
+   "ai": true
+  },
+  {
+   "t": 229,
+   "rot": 1,
+   "serving": false,
+   "set": 1,
+   "skill": "rally",
+   "won": true,
+   "auto": true,
+   "ai": true
+  },
+  {
+   "t": 247,
+   "rot": 2,
+   "serving": true,
+   "set": 1,
+   "skill": "rally",
+   "won": false,
+   "auto": true,
+   "ai": true
+  },
+  {
+   "t": 288,
+   "rot": 2,
+   "serving": false,
+   "set": 1,
+   "skill": "rally",
+   "won": true,
+   "auto": true,
+   "ai": true
+  },
+  {
+   "t": 318,
+   "rot": 3,
+   "serving": true,
+   "set": 1,
+   "skill": "rally",
+   "won": false,
+   "auto": true,
+   "ai": true
+  },
+  {
+   "t": 327,
+   "rot": 3,
+   "serving": false,
+   "set": 1,
+   "skill": "rally",
+   "won": false,
+   "auto": true,
+   "ai": true
+  },
+  {
+   "t": 370,
+   "rot": 3,
+   "serving": false,
+   "set": 1,
+   "skill": "rally",
+   "won": false,
+   "auto": true,
+   "ai": true
+  },
+  {
+   "t": 394,
+   "rot": 3,
+   "serving": false,
+   "set": 1,
+   "skill": "rally",
+   "won": true,
+   "auto": true,
+   "ai": true
+  },
+  {
+   "t": 418,
+   "rot": 4,
+   "serving": true,
+   "set": 1,
+   "skill": "rally",
+   "won": false,
+   "auto": true,
+   "ai": true
+  },
+  {
+   "t": 452,
+   "rot": 4,
+   "serving": false,
+   "set": 1,
+   "skill": "rally",
+   "won": true,
+   "auto": true,
+   "ai": true
+  },
+  {
+   "t": 484,
+   "rot": 5,
+   "serving": true,
+   "set": 1,
+   "skill": "rally",
+   "won": false,
+   "auto": true,
+   "ai": true
+  },
+  {
+   "t": 516,
+   "rot": 5,
+   "serving": false,
+   "set": 1,
+   "skill": "rally",
+   "won": false,
+   "auto": true,
+   "ai": true
+  },
+  {
+   "t": 530,
+   "rot": 5,
+   "serving": false,
+   "set": 1,
+   "skill": "rally",
+   "won": true,
+   "auto": true,
+   "ai": true
+  },
+  {
+   "t": 547,
+   "rot": 0,
+   "serving": true,
+   "set": 1,
+   "skill": "rally",
+   "won": false,
+   "auto": true,
+   "ai": true
+  },
+  {
+   "t": 574,
+   "rot": 0,
+   "serving": false,
+   "set": 1,
+   "skill": "rally",
+   "won": true,
+   "auto": true,
+   "ai": true
+  },
+  {
+   "t": 596,
+   "rot": 1,
+   "serving": true,
+   "set": 1,
+   "skill": "rally",
+   "won": true,
+   "auto": true,
+   "ai": true
+  },
+  {
+   "t": 634,
+   "rot": 1,
+   "serving": true,
+   "set": 1,
+   "skill": "rally",
+   "won": true,
+   "auto": true,
+   "ai": true
+  },
+  {
+   "t": 649,
+   "rot": 1,
+   "serving": true,
+   "set": 1,
+   "skill": "rally",
+   "won": false,
+   "auto": true,
+   "ai": true
+  },
+  {
+   "t": 672,
+   "rot": 1,
+   "serving": false,
+   "set": 1,
+   "skill": "rally",
+   "won": false,
+   "auto": true,
+   "ai": true
+  },
+  {
+   "t": 700,
+   "rot": 1,
+   "serving": false,
+   "set": 1,
+   "skill": "rally",
+   "won": false,
+   "auto": true,
+   "ai": true
+  },
+  {
+   "t": 732,
+   "rot": 1,
+   "serving": false,
+   "set": 1,
+   "skill": "rally",
+   "won": false,
+   "auto": true,
+   "ai": true
+  },
+  {
+   "t": 780,
+   "rot": 1,
+   "serving": false,
+   "set": 1,
+   "skill": "rally",
+   "won": false,
+   "auto": true,
+   "ai": true
+  },
+  {
+   "t": 804,
+   "rot": 1,
+   "serving": false,
+   "set": 1,
+   "skill": "rally",
+   "won": true,
+   "auto": true,
+   "ai": true
+  },
+  {
+   "t": 830,
+   "rot": 2,
+   "serving": true,
+   "set": 1,
+   "skill": "rally",
+   "won": false,
+   "auto": true,
+   "ai": true
+  },
+  {
+   "t": 876,
+   "rot": 2,
+   "serving": false,
+   "set": 1,
+   "skill": "rally",
+   "won": true,
+   "auto": true,
+   "ai": true
+  },
+  {
+   "t": 917,
+   "rot": 3,
+   "serving": true,
+   "set": 1,
+   "skill": "rally",
+   "won": false,
+   "auto": true,
+   "ai": true
+  },
+  {
+   "t": 938,
+   "rot": 3,
+   "serving": false,
+   "set": 1,
+   "skill": "rally",
+   "won": false,
+   "auto": true,
+   "ai": true
+  },
+  {
+   "t": 968,
+   "rot": 3,
+   "serving": false,
+   "set": 1,
+   "skill": "rally",
+   "won": false,
+   "auto": true,
+   "ai": true
+  },
+  {
+   "t": 981,
+   "rot": 3,
+   "serving": false,
+   "set": 1,
+   "skill": "rally",
+   "won": true,
+   "auto": true,
+   "ai": true
+  },
+  {
+   "t": 1017,
+   "rot": 4,
+   "serving": true,
+   "set": 1,
+   "skill": "rally",
+   "won": false,
+   "auto": true,
+   "ai": true
+  },
+  {
+   "t": 1043,
+   "rot": 4,
+   "serving": false,
+   "set": 1,
+   "skill": "rally",
+   "won": true,
+   "auto": true,
+   "ai": true
+  },
+  {
+   "t": 1060,
+   "rot": 5,
+   "serving": true,
+   "set": 1,
+   "skill": "rally",
+   "won": false,
+   "auto": true,
+   "ai": true
+  },
+  {
+   "t": 1090,
+   "rot": 5,
+   "serving": false,
+   "set": 1,
+   "skill": "rally",
+   "won": true,
+   "auto": true,
+   "ai": true
+  },
+  {
+   "t": 1116,
+   "rot": 0,
+   "serving": true,
+   "set": 1,
+   "skill": "rally",
+   "won": true,
+   "auto": true,
+   "ai": true
+  },
+  {
+   "t": 1146,
+   "rot": 0,
+   "serving": true,
+   "set": 1,
+   "skill": "rally",
+   "won": true,
+   "auto": true,
+   "ai": true
+  },
+  {
+   "t": 1164,
+   "rot": 0,
+   "serving": true,
+   "set": 1,
+   "skill": "rally",
+   "won": true,
+   "auto": true,
+   "ai": true
+  },
+  {
+   "t": 1203,
+   "rot": 0,
+   "serving": true,
+   "set": 1,
+   "skill": "rally",
+   "won": false,
+   "auto": true,
+   "ai": true
+  },
+  {
+   "t": 1219,
+   "rot": 0,
+   "serving": false,
+   "set": 1,
+   "skill": "rally",
+   "won": true,
+   "auto": true,
+   "ai": true
+  },
+  {
+   "t": 1260,
+   "rot": 1,
+   "serving": true,
+   "set": 1,
+   "skill": "rally",
+   "won": true,
+   "auto": true,
+   "ai": true
+  },
+  {
+   "t": 1282,
+   "rot": 1,
+   "serving": true,
+   "set": 1,
+   "skill": "rally",
+   "won": true,
+   "auto": true,
+   "ai": true
+  },
+  {
+   "t": 1326,
+   "rot": 1,
+   "serving": true,
+   "set": 1,
+   "skill": "rally",
+   "won": false,
+   "auto": true,
+   "ai": true
+  }
+ ],
+ "roster": [
+  {
+   "n": 5,
+   "name": "Drew",
+   "pos": "S"
+  },
+  {
+   "n": 10,
+   "name": "Angelo",
+   "pos": "OH"
+  },
+  {
+   "n": 12,
+   "name": "Aaran",
+   "pos": "MB"
+  },
+  {
+   "n": 6,
+   "name": "Keegan",
+   "pos": "OPP"
+  },
+  {
+   "n": 9,
+   "name": "Finnley",
+   "pos": "OH"
+  },
+  {
+   "n": 13,
+   "name": "Carson",
+   "pos": "MB"
+  },
+  {
+   "n": 7,
+   "name": "Brian",
+   "pos": "OPP"
+  },
+  {
+   "n": 3,
+   "name": "Player 8",
+   "pos": "OH"
+  },
+  {
+   "n": 11,
+   "name": "Player 9",
+   "pos": "OH"
+  },
+  {
+   "n": 1,
+   "name": "Travis",
+   "pos": "L"
+  }
+ ],
+ "ended": true,
+ "ai": true,
+ "note": "AI scan of video: set 3 only (Salish won 25-23). Point 1 (0-1) happened before the video started. Score read from gym scoreboard; serving side from who won the last point. R1 = Fleetwood rotation when the video starts (real starting rotation unknown). No player stats yet."
+}
