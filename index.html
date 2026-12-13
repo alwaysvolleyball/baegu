@@ -54,6 +54,7 @@ button:focus-visible,label:focus-within{outline:2px solid var(--navy);outline-of
 
 /* match: video */
 .video{position:relative;background:#0b1117;aspect-ratio:16/9;max-width:100%}
+.video.half{aspect-ratio:320/100}
 .video svg{width:100%;height:100%;display:block}
 .rec{position:absolute;top:8px;left:10px;display:flex;align-items:center;gap:6px;font:600 12px var(--body);color:#fff;background:rgba(0,0,0,.45);padding:3px 8px;border-radius:99px;font-variant-numeric:tabular-nums}
 .rec i{width:8px;height:8px;border-radius:50%;background:#ff4d4d;animation:blink 1.2s infinite}
@@ -228,7 +229,7 @@ th{font-size:10.5px;color:var(--muted);font-weight:600;text-transform:uppercase;
 
 <div class="app">
   <div class="top">
-    <div class="brand"><button class="menubtn" id="menubtn" aria-label="Menu" aria-expanded="false" aria-controls="tabs"><span></span><span></span><span></span></button><h1>Baegu <span class="ver">v1.4.0</span></h1></div>
+    <div class="brand"><button class="menubtn" id="menubtn" aria-label="Menu" aria-expanded="false" aria-controls="tabs"><span></span><span></span><span></span></button><h1>Baegu <span class="ver">v1.4.1</span></h1></div>
     <div class="seg modeseg" id="modeseg"><button data-mode="simple">Simple</button><button data-mode="advanced">Advanced</button></div>
   </div>
   <nav class="tabs" id="tabs" role="tablist" hidden>
@@ -257,11 +258,12 @@ const DEF=[
 ];
 /* Isaac's team: built-in default (pasted 2026-11-29). DEF above is only for the sample match. */
 const MYTEAM=[
-  {n:9,name:'Antonia',pos:'S'},{n:8,name:'Leila',pos:'MB'},{n:13,name:'Peyton',pos:'OH'},{n:4,name:'Raha',pos:'OPP'},
-  {n:3,name:'Rebecca',pos:'MB'},{n:22,name:'Jayden',pos:'OH'},{n:10,name:'OH',pos:'OH'},{n:11,name:'MB',pos:'MB'},
-  {n:12,name:'OPP',pos:'OPP'},{n:6,name:'Lala',pos:'L'},{n:2,name:'Delailah',pos:'S'}
+  {n:1,name:'Dalilah Carlso',pos:'S'},{n:2,name:'Olivia Severso',pos:'S'},{n:3,name:'Celine Xue',pos:'MB'},{n:4,name:'Leilah Birth',pos:'MB'},
+  {n:5,name:'Maya Tam',pos:'MB'},{n:6,name:'Abby Dennis',pos:'MB'},{n:7,name:'Peyton Hystek',pos:'OH'},{n:8,name:'Juliette Lafle',pos:'OH'},
+  {n:9,name:'Ella Tchoi',pos:'OH'},{n:10,name:'Ghalla Albaloo',pos:'OH'},{n:11,name:'Mackenzie Stua',pos:'OPP'},{n:12,name:'Raha Afshar',pos:'OPP'},
+  {n:13,name:'Wakana Yoshihi',pos:'L'},{n:14,name:'Olivia da Luz',pos:'L'}
 ];
-let ROSTER=MYTEAM.map(p=>({...p})),TEAM={us:'Cougar',them:'National'},LINEUP=[9,22,3,4,13,8];
+let ROSTER=MYTEAM.map(p=>({...p})),TEAM={us:'Cougar 2027',them:'Opponent'},LINEUP=[1,7,3,11,8,4];
 try{const sv=JSON.parse(localStorage.getItem('courtside-team')||'null');if(sv&&Array.isArray(sv.roster)&&sv.roster.length>=6&&sv.roster.length<=14){ROSTER=sv.roster;LINEUP=Array.isArray(sv.lineup)&&sv.lineup.length===6?sv.lineup:sv.roster.slice(0,6).map(p=>p.n);if(sv.team)TEAM=sv.team}}catch(e){}
 /* Saved teams: each "your team" keeps its own roster and starting six. The first one is migrated from the single saved team. */
 var TEAMS=[],ACTIVE='';try{const t=JSON.parse(localStorage.getItem('baegu-teams')||'[]');if(Array.isArray(t))TEAMS=t.filter(x=>x&&x.id&&Array.isArray(x.roster)&&x.roster.length>=6&&Array.isArray(x.lineup)&&x.lineup.length===6);ACTIVE=localStorage.getItem('baegu-team-active')||''}catch(e){}
@@ -289,10 +291,14 @@ function importMatch(f){const rd=new FileReader();rd.onload=()=>{try{const d=JSO
   S.reportSrc=m.id;S.rSet='all';addLog('ok','Match imported from '+m.from);toast('Match imported from '+m.from);render()}catch(e){addLog('err','Import failed · not a Baegu match file');toast('That file is not a Baegu match')}};rd.readAsText(f)}
 const byNum=n=>ROSTER.find(p=>p.n===n)||{n,name:'#'+n,pos:''};
 // position p (1..6) in rotation r (0..5)
-const libero=()=>ROSTER.find(p=>p.pos==='L'&&!S.court.includes(p.n));
+const libero=()=>S.court.some(n=>byNum(n).pos==='L')?null:ROSTER.find(p=>p.pos==='L'&&!S.court.includes(p.n));
+/* the middle who sits while a libero is in the lineup: the bench MB who played most recently (else first on the roster) */
+const benchMB=()=>{const m=ROSTER.filter(p=>p.pos==='MB'&&!S.court.includes(p.n));if(m.length<2)return m[0];const last=n=>{for(let i=S.events.length-1;i>=0;i--)if(S.events[i].player===n)return i;return -1};return m.slice().sort((a,b)=>last(b.n)-last(a.n))[0]};
 const atPos=(p,r,ro)=>{if(ro)return ro[(p-1+r)%6];const pl=byNum(S.court[(p-1+r)%6]);
   /* libero goes in for a back-row MB (P5, P6, or P1 when we're not serving) */
-  if(pl&&pl.pos==='MB'&&(p===5||p===6||(p===1&&!S.serving))){const L=libero();if(L)return L}return pl};
+  if(pl&&pl.pos==='MB'&&(p===5||p===6||(p===1&&!S.serving))){const L=libero();if(L)return L}
+  /* a libero can't play front row or serve: the other middle comes back in */
+  if(pl&&pl.pos==='L'&&(p===2||p===3||p===4||(p===1&&S.serving))){const M=benchMB();if(M)return M}return pl};
 const bench=()=>ROSTER.filter(p=>!S.court.includes(p.n)&&p.pos!=='L');
 
 /* ---------- sample match (deterministic) ---------- */
@@ -340,8 +346,12 @@ const niceDate=s=>{try{return new Date(s+'T12:00:00').toLocaleDateString(undefin
 const S={started:false,askServe:false,mid:Date.now(),date:today(),set:1,sets:[],rSet:'all',confirmEnd:false,yt:null,clockRun:true,tab:'match',reportSrc:'live',court:LINEUP.slice(),events:[],us:0,them:0,r:0,serving:true,step:null,history:[],overlay:false,clock:0,
   log:[{t:'0:00',k:'ok',m:'Match started · video recording'},{t:'0:00',k:'ok',m:'Lineup loaded · rotation 1, we serve'},{t:'0:00',k:'warn',m:'Wifi weak · taps save on phone, sync later'}]};
 let quick=false;
-/* Build flag: the live app (v1.4.0) is Simple only; the v2 beta sets this to false to offer Advanced too. */
+/* Build flag: the live app (v1.4.1) is Simple only; the v2 beta sets this to false to offer Advanced too. */
 const SIMPLE_ONLY=true;
+/* Keep the match in progress on this device, so leaving the app or a reload never ends it. */
+const CUR_KEYS=['started','mid','date','set','sets','court','events','us','them','r','serving','served','side','rallyStart','setLineup','setFirst','firstServe','history'];
+try{const c=JSON.parse(localStorage.getItem('baegu-current')||'null');if(c&&Array.isArray(c.events)){CUR_KEYS.forEach(k=>{if(k in c)S[k]=c[k]});if(c.started)S.log.unshift({t:'0:00',k:'ok',m:'Unfinished match restored'})}}catch(e){}
+function saveCurrent(){try{const c={};CUR_KEYS.forEach(k=>c[k]=S[k]);localStorage.setItem('baegu-current',JSON.stringify(c))}catch(e){}}
 S.mode='advanced';try{if(localStorage.getItem('courtside-mode')==='simple')S.mode='simple'}catch(e){}
 if(SIMPLE_ONLY){S.mode='simple';document.getElementById('modeseg').hidden=true}
 const simple=()=>S.mode==='simple';
@@ -415,7 +425,7 @@ function describe(e){
   if(e.skill==='oppatk')return TEAM.them+' attack '+e.result+(e.loc?' · '+e.loc:'');
   if(e.skill==='serve')return p+'serve '+e.result;
   if(e.skill==='pass')return p+(e.aced?'pass 0 · aced':'pass '+e.rating);
-  if(e.skill==='attack')return p+'attack'+(e.setLoc?' · '+e.setLoc:'')+(e.shot?' · '+e.shot:'')+' · '+e.result;
+  if(e.skill==='attack')return p+'attack'+(e.setLoc?' · '+e.setLoc:'')+(e.shot?' · '+e.shot:'')+' · '+(e.result==='in play'?'opp. dug':e.result);
   if(e.skill==='block')return p+'block '+e.result;
   if(e.skill==='rally')return e.won?'point us':'point them';
 }
@@ -433,19 +443,18 @@ function courtSVG(){
     }
   }
   if(vidOn&&!simple())return S.overlay?`<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid meet"><g transform="translate(-22,-22) scale(.6)"><rect x="50" y="86" width="220" height="94" rx="6" fill="rgba(0,0,0,.6)"/><line x1="50" y1="92" x2="270" y2="92" stroke="#fff" stroke-width="3"/>${dots}</g></svg>`:'';
-  return `<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-label="Court view">
+  return `<svg viewBox="0 82 320 100" preserveAspectRatio="xMidYMid slice" aria-label="Court view">
   <rect width="320" height="180" fill="#20303c"/>
   <rect x="50" y="14" width="220" height="166" fill="#C99A5B"/>
   <rect x="50" y="14" width="220" height="166" fill="none" stroke="#fff" stroke-width="2"/>
   <line x1="44" y1="92" x2="276" y2="92" stroke="#fff" stroke-width="3"/>
   <line x1="50" y1="70" x2="270" y2="70" stroke="#fff" stroke-width="1.2" opacity=".8"/>
   <line x1="50" y1="114" x2="270" y2="114" stroke="#fff" stroke-width="1.2" opacity=".8"/>
-  <text x="160" y="40" text-anchor="middle" font-size="10" fill="#fff" opacity=".7" font-family="Inter,sans-serif">OPPONENT</text>
   ${S.overlay||simple()?'':'<text x="160" y="150" text-anchor="middle" font-size="10" fill="#fff" opacity=".7" font-family="Inter,sans-serif">'+(S.yt?'WATCHING ON YOUTUBE':'VIDEO PREVIEW')+'</text>'}
   ${dots}</svg>`;
 }
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function updateVideo(){document.getElementById('court').innerHTML=courtSVG();const b=document.getElementById('ovbtn');b.setAttribute('aria-pressed',S.overlay);b.textContent=(S.overlay?'Hide':'Show')+' rotation'}
+function updateVideo(){document.getElementById('video').classList.toggle('half',!(vidOn&&!simple()));document.getElementById('court').innerHTML=courtSVG();const b=document.getElementById('ovbtn');b.setAttribute('aria-pressed',S.overlay);b.textContent=(S.overlay?'Hide':'Show')+' rotation'}
 function onCourt(){return [4,3,2,5,6,1].map(k=>atPos(k,S.r))}
 /* System view for attack, ball handling and ref violation: front row OH, MB, S or OPP (whichever is front); back row L (or the serving MB), OH, S or OPP (whichever is back).
    Pass and Sub keep the true rotation from onCourt(). */
@@ -522,7 +531,7 @@ function padHTML(){
   if(st.skill==='attack'){
     const so='Attack · <b>#'+st.player+'</b>';
     if(st.kill)return head(so+' · <b>Kill</b> · which shot?')+`<div class="grid g4">${['Line','Cross','Tip'].map(v=>`<button class="btn big" data-shot="${v}">${v}</button>`).join('')}<button class="btn skip" data-shot="">Skip</button></div>`;
-    return head(so+' · result?')+`<div class="grid g3"><button class="btn big good" data-res="kill">Kill<small>point to us</small></button><button class="btn big" data-res="in play">In play<small>they dig it</small></button><button class="btn big" data-res="freeball">Freeball<small>easy ball over</small></button><button class="btn big bad" data-res="blocked">Blocked<small>point to them</small></button><button class="btn big" data-res="recycle">Recycle<small>back to our side</small></button><button class="btn big bad" data-res="error">Error<small>point to them</small></button></div><p class="note">Recycle = their block or a tool sends it back to us, so we attack again. Line, Cross or Tip is asked only after a Kill.</p>`;
+    return head(so+' · result?')+`<div class="grid g3"><button class="btn big good" data-res="kill">Kill<small>point to us</small></button><button class="btn big bad" data-res="error">Error<small>point to them</small></button><button class="btn big bad" data-res="blocked">Blocked<small>point to them</small></button>${simple()?'':'<button class="btn big" data-res="freeball">Freeball<small>easy ball over</small></button><button class="btn big" data-res="in play">Opp. Dug<small>they dig it</small></button><button class="btn big" data-res="recycle">Recycle<small>back to our side</small></button>'}</div><p class="note">${simple()?'':'Recycle = their block or a tool sends it back to us, so we attack again. '}Line, Cross or Tip is asked only after a Kill.</p>`;
   }
 }
 function matchView(){
@@ -594,6 +603,7 @@ function reportView(){
   screen.innerHTML=`<div class="rep">
     <div class="rsel"><label>Match${msel}</label><label>Set${ssel}</label></div>
     ${mline}${setBtns}
+    ${m&&!live?`<button class="link ${S.confirmDel===m.id?'warn':''}" data-act="del-match" style="justify-self:start">${S.confirmDel===m.id?'Tap again to delete this match for good':'Delete this match'}</button>`:''}
     <div class="xfer"><button class="btn" data-act="send-match" ${m&&m.events.length?'':'disabled'}>Send Match<small>Share To Another Coach</small></button><label class="btn">Import Match<small>Add A Match You Were Sent</small><input type="file" id="imp" accept=".json,application/json" hidden></label></div>
     <div class="heads">
       <div class="head"><small>Serve in</small><b>${pct(s.srvIn,s.srv)}</b><span>${s.srvIn} of ${s.srv} serves</span></div>
@@ -667,11 +677,12 @@ function teamView(){
   const posOpts=['S','OH','MB','OPP','DS','L'],where=['Right back','Right front','Middle front','Left front','Left back','Middle back'];
   const rows=[];for(let i=0;i<14;i++)rows.push(ROSTER[i]||{n:'',name:'',pos:'OH'});
   screen.innerHTML=`<div class="setup">
-    <div class="two"><label class="field">Your team<select id="t-us" aria-label="Your team">${TEAMS.map(t=>`<option value="${esc(t.id)}"${t.id===ACTIVE?' selected':''}>${esc(t.name)}</option>`).join('')}<option value="__new">+ Add new team</option></select></label><label class="field">Opponent<input id="t-them" value="${esc(TEAM.them)}" maxlength="20"></label></div>
-    <div class="two" id="newteam" hidden><label class="field">New team name<input id="nt-name" maxlength="20" placeholder="e.g. Cougar 16U"></label><div class="field" style="justify-content:flex-end;gap:6px"><button class="btn hot" data-act="nt-create" style="min-height:40px">Create team</button><button class="btn skip" data-act="nt-cancel" style="min-height:36px">Cancel</button></div></div>
+    <div class="two"><label class="field">Your team<select id="t-us" aria-label="Your team">${TEAMS.map(t=>`<option value="${esc(t.id)}"${t.id===ACTIVE?' selected':''}>${esc(t.name)}</option>`).join('')}<option value="__new">+ Add new team</option></select></label><label class="field">Opponent<input id="t-them" value="${esc(TEAM.them)}" maxlength="40"></label></div>
+    <label class="field">Your team name<input id="t-name" value="${esc(TEAM.us)}" maxlength="40" aria-label="Your team name"></label>
+    <div class="two" id="newteam" hidden><label class="field">New team name<input id="nt-name" maxlength="40" placeholder="e.g. Cougar 16U"></label><div class="field" style="justify-content:flex-end;gap:6px"><button class="btn hot" data-act="nt-create" style="min-height:40px">Create team</button><button class="btn skip" data-act="nt-cancel" style="min-height:36px">Cancel</button></div></div>
     <h2>Roster</h2><p class="note">Up to 14 players. Leave unused rows blank. Saved on this device.</p>
     <div class="prow r3 hdr"><span>Jersey</span><span>Name</span><span>Role</span></div>
-    ${rows.map((p,i)=>`<div class="prow r3"><input id="n${i}" inputmode="numeric" maxlength="2" placeholder="#" value="${p.n}" aria-label="Jersey number, player ${i+1}"><input id="nm${i}" maxlength="14" placeholder="Name" value="${esc(p.name)}" aria-label="Name, player ${i+1}"><select id="ps${i}" aria-label="Role, player ${i+1}">${posOpts.map(o=>`<option${o===p.pos?' selected':''}>${o}</option>`).join('')}</select></div>`).join('')}
+    ${rows.map((p,i)=>`<div class="prow r3"><input id="n${i}" inputmode="numeric" maxlength="2" placeholder="#" value="${p.n}" aria-label="Jersey number, player ${i+1}"><input id="nm${i}" maxlength="30" placeholder="Name" value="${esc(p.name)}" aria-label="Name, player ${i+1}"><select id="ps${i}" aria-label="Role, player ${i+1}">${posOpts.map(o=>`<option${o===p.pos?' selected':''}>${o}</option>`).join('')}</select></div>`).join('')}
     <h2>Starting six</h2><p class="note">Who starts in each spot for rotation 1. The spots go counter-clockwise around the court, starting at right back.</p>
     ${where.map((w,i)=>`<div class="prow r2"><span class="pos"><b>P${i+1}</b>${w}</span><select id="st${i}" aria-label="Starter, position ${i+1}">${starterOpts(ROSTER,LINEUP[i])}</select></div>`).join('')}
     <p class="note" id="team-msg"></p>
@@ -686,7 +697,7 @@ function render(){
   document.getElementById('video').classList.toggle('simplev',simple());if(simple()&&vidOn)vid.pause();
   ytBar();rallyBar();
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===S.tab));
-  saveMatch();
+  saveMatch();saveCurrent();
   if(S.tab==='match'){matchView();if(S.askServe)document.body.insertAdjacentHTML('beforeend',`<div class="modal" id="serveModal" role="dialog" aria-label="Who serves first"><div class="box"><h3>Who serves first?</h3><div class="grid"><button class="btn" data-mfirst="us">${esc(TEAM.us)}</button><button class="btn" data-mfirst="them">${esc(TEAM.them)}</button></div><button class="link" data-mfirst="cancel">Cancel</button></div></div>`)}else if(S.tab==='report')reportView();else if(S.tab==='team')teamView();else logView();
 }
 
@@ -695,12 +706,13 @@ function setMenu(open){const t=document.getElementById('tabs'),m=document.getEle
 try{if(localStorage.getItem('baegu-menu')==='1')setMenu(true)}catch(e){}
 document.getElementById('menubtn').addEventListener('click',()=>setMenu(document.getElementById('tabs').hidden));
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.tab=b.dataset.tab;render()});
-screen.addEventListener('change',e=>{if(e.target.id==='imp'){const f=e.target.files&&e.target.files[0];if(f)importMatch(f);e.target.value='';return}if(e.target.id==='r-match'){const v=e.target.value;S.reportSrc=v==='live'||v==='sample'?v:Number(v.slice(1));S.rSet='all';render();return}if(e.target.id==='r-set'){S.rSet=e.target.value==='all'?'all':Number(e.target.value);render();return}if(e.target.id!=='mdate')return;if(!e.target.value){e.target.value=S.date;return}S.date=e.target.value;addLog('ok','Match date set · '+S.date);toast('Date: '+niceDate(S.date))});
+screen.addEventListener('change',e=>{S.confirmDel=null;if(e.target.id==='imp'){const f=e.target.files&&e.target.files[0];if(f)importMatch(f);e.target.value='';return}if(e.target.id==='r-match'){const v=e.target.value;S.reportSrc=v==='live'||v==='sample'?v:Number(v.slice(1));S.rSet='all';render();return}if(e.target.id==='r-set'){S.rSet=e.target.value==='all'?'all':Number(e.target.value);render();return}if(e.target.id!=='mdate')return;if(!e.target.value){e.target.value=S.date;return}S.date=e.target.value;addLog('ok','Match date set · '+S.date);toast('Date: '+niceDate(S.date))});
 screen.addEventListener('change',e=>{if(e.target.id!=='t-us')return;const v=e.target.value;if(v==='__new'){document.getElementById('newteam').hidden=false;const n=document.getElementById('nt-name');n.value='';n.focus();return}if(S.events.length&&S.started){toast('End this match before switching teams');e.target.value=ACTIVE;return}useTeam(v);toast('Team: '+TEAM.us);render()});
 screen.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;
   if(b.dataset.act==='nt-cancel'){document.getElementById('newteam').hidden=true;document.getElementById('t-us').value=ACTIVE}
   if(b.dataset.act==='nt-create'){const nm=document.getElementById('nt-name').value.trim();if(!nm){toast('Type a team name');return}if(TEAMS.some(t=>t.name.toLowerCase()===nm.toLowerCase())){toast('You already have a team called '+nm);return}if(S.events.length&&S.started){toast('End this match first');return}
     const ro=['S','OH','MB','OPP','OH','MB'].map((r,i)=>({n:i+1,name:'Player '+(i+1),pos:r}));const t={id:'t'+Date.now(),name:nm,roster:ro,lineup:[1,2,3,4,5,6]};TEAMS.push(t);useTeam(t.id);toast('Created '+nm+'. Enter the roster, then Save team');render()}});
+screen.addEventListener('input',e=>{if(e.target.id==='t-name'){const o=document.querySelector('#t-us option[value="'+ACTIVE+'"]');if(o)o.textContent=e.target.value.trim()||TEAM.us}});
 screen.addEventListener('input',e=>{if(e.target.id==='t-us'||e.target.id==='t-them'){const b=document.getElementById(e.target.id==='t-us'?'fs-us':'fs-them');if(b)b.textContent=e.target.value.trim()||(e.target.id==='t-us'?'Us':'Opponent')}});
 screen.addEventListener('input',e=>{if(S.tab!=='team'||!/^(n|nm)\d+$/.test(e.target.id))return;const ro=readRoster();for(let i=0;i<6;i++){const s=document.getElementById('st'+i),v=Number(s.value);s.innerHTML=starterOpts(ro,v)}});
 const ytbar=document.getElementById('ytbar');
@@ -750,6 +762,9 @@ screen.addEventListener('click',e=>{
   if(d.src){S.reportSrc=d.src;render();return}
   if(d.rset){S.rSet=d.rset==='all'?'all':Number(d.rset);render();return}
   if(d.act==='start-match'){S.askServe=true;render();return}
+  if(d.act==='del-match'){const m=repMatch();if(!m||m.id===S.mid)return;if(S.confirmDel!==m.id){S.confirmDel=m.id;render();return}
+    HIST=HIST.filter(h=>h.id!==m.id);try{localStorage.setItem('courtside-matches',JSON.stringify(HIST))}catch(e){}if(CDB)CDB.doc('matches/m'+m.id).delete().catch(()=>{});
+    S.confirmDel=null;S.reportSrc='live';S.rSet='all';addLog('ok','Match deleted · '+m.date+' vs '+m.them);toast('Match deleted');render();return}
   if(d.act==='send-match'){const m=repMatch();if(m&&m.events.length)sendMatch(m);return}
   if(d.act==='end-match'){if(!S.confirmEndM){S.confirmEndM=true;S.confirmEnd=false;render();return}
     if(S.us||S.them)S.sets.push({us:S.us,them:S.them});S.us=0;S.them=0;const old=S.mid,res=S.sets.map(x=>x.us+'–'+x.them).join(', ')||'no sets';const won=S.sets.filter(x=>x.us>x.them).length,lost=S.sets.filter(x=>x.them>x.us).length;
@@ -772,7 +787,7 @@ screen.addEventListener('click',e=>{
       ro.push({n,name:nm||('Player '+(i+1)),pos:document.getElementById('ps'+i).value})}
     if(ro.length<6){msg.textContent='Enter at least 6 players.';return}
     const lu=[];for(let i=0;i<6;i++){const v=Number(document.getElementById('st'+i).value);if(!ro.some(p=>p.n===v)){msg.textContent='Pick a starter for P'+(i+1)+'.';return}if(lu.includes(v)){msg.textContent='#'+v+' is picked as a starter twice.';return}lu.push(v)}
-    ROSTER=ro;LINEUP=lu;if(!S.events.length||S.court.some(n=>!ro.some(p=>p.n===n)))S.court=lu.slice();TEAM={us:TEAM.us||'Us',them:document.getElementById('t-them').value.trim()||'Opponent'};saveTeam();
+    ROSTER=ro;LINEUP=lu;if(!S.events.length||S.court.some(n=>!ro.some(p=>p.n===n)))S.court=lu.slice();TEAM={us:(document.getElementById('t-name').value.trim()||TEAM.us||'Us'),them:document.getElementById('t-them').value.trim()||'Opponent'};saveTeam();
     addLog('ok','Team saved · '+ro.map(p=>'#'+p.n).join(' '));
     if(d.act==='new-match'){saveMatch();Object.assign(S,{started:false,mid:Date.now(),setLineup:LINEUP.slice(),date:today(),set:1,sets:[],rSet:'all',confirmEnd:false,setFirst:undefined,clock:(vidOn||S.yt)?S.clock:0,court:LINEUP.slice(),events:[],us:0,them:0,r:0,serving:S.firstServe!=='them',step:null,history:[],reportSrc:'live',tab:'match'});addLog('ok','New match started · '+(S.serving?'we serve':'they serve'));toast('New match ready');render();return}
     toast('Team saved');render();return}

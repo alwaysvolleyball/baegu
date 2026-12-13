@@ -1,11 +1,22 @@
 # Baegu
 
-Version: **v1.4.0** (Dec 2026)
+Version: **v1.4.1** (Dec 2026)
 
 Volleyball stat tracking for coaches. Single-page web app, installable on a phone (Add to Home Screen) and works offline after the first visit.
 
 - `index.html` is the whole app. Data (team, matches) is saved in the browser on each device.
 - Hosted with GitHub Pages from the `main` branch root.
+
+## v1.4.1 (Dec 12, 2026)
+
+- Team tab: editable "Your team name"; team names up to 40 characters, player names up to 30.
+- Default team is now Cougar 2027 (14 players, starters #1, #7, #3, #11, #8, #4).
+- Court view shows only our half (opponent half removed) when no video is loaded.
+- Attack results reordered: Kill, Error, Blocked / Freeball, Opp. Dug (was In play), Recycle.
+- A match in progress is kept on the device: leaving the app or reloading resumes it instead of ending it.
+- Report: Delete this match (two taps) for past matches.
+- Simple mode: attack result shows only Kill, Error, Blocked (Freeball, Opp. Dug, Recycle stay in Advanced).
+- Libero never plays front row or serves: when the libero's spot rotates to the front (or to serve), the other middle comes back in.
 
 ## v1.4.0 (Dec 5, 2026)
 
