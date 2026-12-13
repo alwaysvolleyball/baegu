@@ -13,6 +13,10 @@ Volleyball stat tracking for coaches. Single-page web app, installable on a phon
 - Default team is now Cougar 2027 (14 players, starters #1, #7, #3, #11, #8, #4).
 - Court view shows only our half (opponent half removed) when no video is loaded.
 - Attack results reordered: Kill, Error, Blocked / Freeball, Opp. Dug (was In play), Recycle.
+- A match in progress is kept on the device: leaving the app or reloading resumes it instead of ending it.
+- Report: Delete this match (two taps) for past matches.
+- Simple mode: attack result shows only Kill, Error, Blocked (Freeball, Opp. Dug, Recycle stay in Advanced).
+- Libero never plays front row or serves: when the libero's spot rotates to the front (or to serve), the other middle comes back in.
 
 ## v1.4.0 (Dec 5, 2026)
 
