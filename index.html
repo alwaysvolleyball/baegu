@@ -34,25 +34,27 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14p
 .intro{max-width:420px;margin:0 auto 12px;color:var(--muted);font-size:13px;line-height:1.45}
 .intro b{color:var(--ink)}
 .app{max-width:420px;margin:0 auto;background:var(--surface);border:1px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;min-height:760px}
+/* Phones: fill the whole screen, no card frame */
+@media (max-width:500px){body{margin:0;padding:0;background:var(--surface)}.app{max-width:none;min-height:100vh;min-height:100dvh;border:0;border-radius:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}}
 .top{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line);gap:8px}
 .top h1{font-family:var(--display);font-size:20px;font-weight:700;letter-spacing:.02em;margin:0;text-transform:uppercase}
 .top h1 .ver{font:500 11px var(--body);color:var(--muted);text-transform:none;letter-spacing:0;vertical-align:middle}
 .toggle{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);cursor:pointer;user-select:none}
 .toggle input{accent-color:var(--accent);width:16px;height:16px}
 .screen{flex:1;display:flex;flex-direction:column;min-height:0}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line)}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line);background:var(--surface)}
 .tabs[hidden]{display:none}
 .brand{display:flex;align-items:center;gap:10px}
-.burger{width:40px;height:40px;margin:-6px 0 -6px -6px;border:0;background:none;border-radius:8px;cursor:pointer;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;padding:0}
-.burger span{display:block;width:20px;height:2px;border-radius:2px;background:var(--ink);transition:transform .2s,opacity .2s}
-.burger[aria-expanded="true"] span:nth-child(1){transform:translateY(6px) rotate(45deg)}.burger[aria-expanded="true"] span:nth-child(2){opacity:0}.burger[aria-expanded="true"] span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
-.burger:hover{background:var(--surface-2)}
+.menubtn{width:36px;height:36px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;cursor:pointer;padding:0}
+.menubtn span{display:block;width:16px;height:2px;border-radius:2px;background:var(--ink);transition:transform .15s,opacity .15s}
+.menubtn[aria-expanded="true"] span:nth-child(1){transform:translateY(6px) rotate(45deg)}.menubtn[aria-expanded="true"] span:nth-child(2){opacity:0}.menubtn[aria-expanded="true"] span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
 .tabs button{background:none;border:0;padding:12px 4px 14px;font:600 12px var(--body);color:var(--muted);cursor:pointer;letter-spacing:.04em;text-transform:uppercase}
 .tabs button[aria-selected="true"]{color:var(--accent);box-shadow:inset 0 -3px 0 var(--accent)}
 button:focus-visible,label:focus-within{outline:2px solid var(--navy);outline-offset:2px}
 
 /* match: video */
 .video{position:relative;background:#0b1117;aspect-ratio:16/9;max-width:100%}
+.video.half{aspect-ratio:320/100}
 .video svg{width:100%;height:100%;display:block}
 .rec{position:absolute;top:8px;left:10px;display:flex;align-items:center;gap:6px;font:600 12px var(--body);color:#fff;background:rgba(0,0,0,.45);padding:3px 8px;border-radius:99px;font-variant-numeric:tabular-nums}
 .rec i{width:8px;height:8px;border-radius:50%;background:#ff4d4d;animation:blink 1.2s infinite}
@@ -88,6 +90,7 @@ button:focus-visible,label:focus-within{outline:2px solid var(--navy);outline-of
 .lbl.side{display:flex;align-items:center;gap:6px;margin-top:2px}
 .lbl.side i{width:8px;height:8px;border-radius:50%;background:var(--accent)}
 .lbl.side.opp i{background:var(--navy)}
+.xfer{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.xfer .btn{min-height:52px;font-size:14px;flex-direction:column;gap:1px}.xfer .btn small{font-size:10px}
 .mline{font-size:12px;color:var(--muted);margin:-6px 0 0}
 .rsel{display:grid;grid-template-columns:2fr 1fr;gap:8px}
 .reditbar{display:flex;justify-content:flex-end;margin-top:-8px}.redit{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px;background:var(--surface-2)}.rerow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.rerow label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);flex:1;min-width:130px}.rerow b{min-width:48px}.rerow .link{margin-left:auto}.rerow small{margin-left:auto;color:var(--muted)}
@@ -226,11 +229,9 @@ th{font-size:10.5px;color:var(--muted);font-weight:600;text-transform:uppercase;
 .report-btn{align-self:flex-start}
 </style>
 
-<p class="intro"><b>Clickable mockup, sample data.</b> Tap through a rally on the Match tab: pick a skill, then a player, then the result (attacks also ask for the shot). Points are scored automatically on aces, kills and errors. Report and Log update as you tap. Enter your own roster in the Team tab, and use Load video to tap along with a video file or a YouTube link.</p>
-
 <div class="app">
   <div class="top">
-    <div class="brand"><button class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="tabs"><span></span><span></span><span></span></button><h1>Baegu <span class="ver">v1.2.0</span></h1></div>
+    <div class="brand"><button class="menubtn" id="menubtn" aria-label="Menu" aria-expanded="false" aria-controls="tabs"><span></span><span></span><span></span></button><h1>Baegu <span class="ver">v1.4.1</span></h1></div>
     <div class="seg modeseg" id="modeseg"><button data-mode="simple">Simple</button><button data-mode="advanced">Advanced</button></div>
   </div>
   <nav class="tabs" id="tabs" role="tablist" hidden>
@@ -259,11 +260,12 @@ const DEF=[
 ];
 /* Isaac's team: built-in default (pasted 2026-11-29). DEF above is only for the sample match. */
 const MYTEAM=[
-  {n:9,name:'Antonia',pos:'S'},{n:8,name:'Leila',pos:'MB'},{n:13,name:'Peyton',pos:'OH'},{n:4,name:'Raha',pos:'OPP'},
-  {n:3,name:'Rebecca',pos:'MB'},{n:22,name:'Jayden',pos:'OH'},{n:10,name:'OH',pos:'OH'},{n:11,name:'MB',pos:'MB'},
-  {n:12,name:'OPP',pos:'OPP'},{n:6,name:'Lala',pos:'L'},{n:2,name:'Delailah',pos:'S'}
+  {n:1,name:'Dalilah Carlso',pos:'S'},{n:2,name:'Olivia Severso',pos:'S'},{n:3,name:'Celine Xue',pos:'MB'},{n:4,name:'Leilah Birth',pos:'MB'},
+  {n:5,name:'Maya Tam',pos:'MB'},{n:6,name:'Abby Dennis',pos:'MB'},{n:7,name:'Peyton Hystek',pos:'OH'},{n:8,name:'Juliette Lafle',pos:'OH'},
+  {n:9,name:'Ella Tchoi',pos:'OH'},{n:10,name:'Ghalla Albaloo',pos:'OH'},{n:11,name:'Mackenzie Stua',pos:'OPP'},{n:12,name:'Raha Afshar',pos:'OPP'},
+  {n:13,name:'Wakana Yoshihi',pos:'L'},{n:14,name:'Olivia da Luz',pos:'L'}
 ];
-let ROSTER=MYTEAM.map(p=>({...p})),TEAM={us:'Cougar',them:'National'},LINEUP=[9,22,3,4,13,8];
+let ROSTER=MYTEAM.map(p=>({...p})),TEAM={us:'Cougar 2027',them:'Opponent'},LINEUP=[1,7,3,11,8,4];
 try{const sv=JSON.parse(localStorage.getItem('courtside-team')||'null');if(sv&&Array.isArray(sv.roster)&&sv.roster.length>=6&&sv.roster.length<=14){ROSTER=sv.roster;LINEUP=Array.isArray(sv.lineup)&&sv.lineup.length===6?sv.lineup:sv.roster.slice(0,6).map(p=>p.n);if(sv.team)TEAM=sv.team}}catch(e){}
 /* Saved teams: each "your team" keeps its own roster and starting six. The first one is migrated from the single saved team. */
 var TEAMS=[],ACTIVE='';try{const t=JSON.parse(localStorage.getItem('baegu-teams')||'[]');if(Array.isArray(t))TEAMS=t.filter(x=>x&&x.id&&Array.isArray(x.roster)&&x.roster.length>=6&&Array.isArray(x.lineup)&&x.lineup.length===6);ACTIVE=localStorage.getItem('baegu-team-active')||''}catch(e){}
@@ -278,6 +280,17 @@ var CDB=null;function cloudMatch(m){if(CDB&&m)CDB.doc('matches/m'+m.id).set(JSON
 function cloudTeams(){if(CDB)CDB.doc('teams/all').set(JSON.parse(JSON.stringify({teams:TEAMS,active:ACTIVE}))).catch(()=>{})}
 (async()=>{try{const db=await window.claude?.use?.('db');if(!db)return;CDB=db;HIST.forEach(cloudMatch);cloudTeams();try{const a=await db.doc('inbox/ai').get();const L=a.exists&&a.data()&&a.data().matches;let seen=[];try{seen=JSON.parse(localStorage.getItem('baegu-ai-seen')||'[]')}catch(x){}let n=0,rm=0;const RM=a.exists&&a.data()&&a.data().remove;if(Array.isArray(RM)&&HIST.some(h=>RM.includes(h.id))){HIST=HIST.filter(h=>!RM.includes(h.id));RM.forEach(id=>{try{db.doc('matches/m'+id).delete().catch(()=>{})}catch(x){}});rm=1}if(Array.isArray(L))for(const m of L){if(!m||!Array.isArray(m.events)||seen.includes(m.id))continue;seen.push(m.id);if(!HIST.some(h=>h.id===m.id)){HIST.push(m);n++}}localStorage.setItem('baegu-ai-seen',JSON.stringify(seen));if(n||rm){HIST=HIST.slice(-40);localStorage.setItem('courtside-matches',JSON.stringify(HIST));HIST.forEach(cloudMatch);if(n>0){addLog('ok',n+' AI-scanned match'+(n>1?'es':'')+' added to Report');toast(n+' AI-scanned match'+(n>1?'es':'')+' added to Report')}render()}}catch(e){}try{const s=await db.doc('stats/videos').get();const d=s.exists&&s.data();if(d&&d.v)for(const k in d.v){const x=d.v[k];if(x&&x.d>0)VH.v[k]={n:String(x.n),d:+x.d,a:String(x.a)}}}catch(e){}vhSave()}catch(e){}})();
 function saveMatch(){if(!S.events.length)return;const m=snapMatch(),i=HIST.findIndex(h=>h.id===S.mid);if(i>=0)HIST[i]=m;else HIST.push(m);HIST=HIST.slice(-40);try{localStorage.setItem('courtside-matches',JSON.stringify(HIST))}catch(e){}if(CDB){clearTimeout(saveMatch._t);saveMatch._t=setTimeout(()=>cloudMatch(m),3000)}}
+/* Send / import a match between coaches (no accounts): a small .json file shared by text, email or AirDrop. */
+async function sendMatch(m){let who='';try{who=localStorage.getItem('baegu-name')||''}catch(e){}who=(prompt('Your name (so the other coach knows who sent it):',who)||'').trim();try{if(who)localStorage.setItem('baegu-name',who)}catch(e){}
+  const data=JSON.stringify({baegu:1,from:who,match:m});const name='baegu-'+m.date+'-'+(m.them||'match').replace(/[^a-z0-9]+/gi,'-')+'.json';
+  const file=new File([data],name,{type:'application/json'});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Baegu match',text:'Baegu match: '+m.us+' vs '+m.them+' ('+m.date+')'});addLog('ok','Match sent · '+name);return}}catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();addLog('ok','Match file saved · '+name);toast('Match file saved. Send it to the other coach.')}
+function importMatch(f){const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result);const m=d&&d.match;if(!m||!Array.isArray(m.events)||!m.date)throw 0;
+  m.from=String(d.from||'another coach').slice(0,30);const dup=HIST.find(h=>h.date===m.date&&h.them===m.them&&h.events.length===m.events.length&&JSON.stringify(h.sets)===JSON.stringify(m.sets));
+  if(dup){S.reportSrc=dup.id;toast('Already imported');render();return}
+  if(HIST.some(h=>h.id===m.id)||m.id===S.mid)m.id=Date.now();HIST.push(m);HIST=HIST.slice(-40);try{localStorage.setItem('courtside-matches',JSON.stringify(HIST))}catch(e){}cloudMatch(m);
+  S.reportSrc=m.id;S.rSet='all';addLog('ok','Match imported from '+m.from);toast('Match imported from '+m.from);render()}catch(e){addLog('err','Import failed · not a Baegu match file');toast('That file is not a Baegu match')}};rd.readAsText(f)}
 const byNum=n=>ROSTER.find(p=>p.n===n)||{n,name:'#'+n,pos:''};
 // position p (1..6) in rotation r (0..5)
 const libero=()=>ROSTER.find(p=>p.pos==='L'&&!S.court.includes(p.n));
@@ -331,7 +344,7 @@ const niceDate=s=>{try{return new Date(s+'T12:00:00').toLocaleDateString(undefin
 const S={started:false,askServe:false,mid:Date.now(),date:today(),set:1,sets:[],rSet:'all',confirmEnd:false,yt:null,clockRun:true,tab:'match',reportSrc:'live',court:LINEUP.slice(),events:[],us:0,them:0,r:0,serving:true,step:null,history:[],overlay:false,clock:0,
   log:[{t:'0:00',k:'ok',m:'Match started · video recording'},{t:'0:00',k:'ok',m:'Lineup loaded · rotation 1, we serve'},{t:'0:00',k:'warn',m:'Wifi weak · taps save on phone, sync later'}]};
 let quick=false;
-/* Build flag: the live app (v1.2.0) is Simple only; the v2 beta sets this to false to offer Advanced too. */
+/* Build flag: the live app (v1.4.1) is Simple only; the v2 beta sets this to false to offer Advanced too. */
 const SIMPLE_ONLY=true;
 S.mode='advanced';try{if(localStorage.getItem('courtside-mode')==='simple')S.mode='simple'}catch(e){}
 if(SIMPLE_ONLY){S.mode='simple';document.getElementById('modeseg').hidden=true}
@@ -406,7 +419,7 @@ function describe(e){
   if(e.skill==='oppatk')return TEAM.them+' attack '+e.result+(e.loc?' · '+e.loc:'');
   if(e.skill==='serve')return p+'serve '+e.result;
   if(e.skill==='pass')return p+(e.aced?'pass 0 · aced':e.overpass?'overpass (1)':'pass '+e.rating);
-  if(e.skill==='attack')return p+'attack'+(e.setLoc?' · '+e.setLoc:'')+(e.shot?' · '+e.shot:'')+' · '+e.result;
+  if(e.skill==='attack')return p+'attack'+(e.setLoc?' · '+e.setLoc:'')+(e.shot?' · '+e.shot:'')+' · '+(e.result==='in play'?'opp. dug':e.result);
   if(e.skill==='block')return p+'block '+e.result;
   if(e.skill==='rally')return e.won?'point us':'point them';
 }
@@ -424,19 +437,18 @@ function courtSVG(){
     }
   }
   if(vidOn&&!simple())return S.overlay?`<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid meet"><g transform="translate(-22,-22) scale(.6)"><rect x="50" y="86" width="220" height="94" rx="6" fill="rgba(0,0,0,.6)"/><line x1="50" y1="92" x2="270" y2="92" stroke="#fff" stroke-width="3"/>${dots}</g></svg>`:'';
-  return `<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-label="Court view">
+  const full=vidOn&&!simple();return `<svg viewBox="${full?'0 0 320 180':'0 82 320 100'}" preserveAspectRatio="xMidYMid slice" aria-label="Court view">${full?'<text x="160" y="40" text-anchor="middle" font-size="10" fill="#fff" opacity=".7" font-family="Inter,sans-serif">OPPONENT</text>':''}
   <rect width="320" height="180" fill="#20303c"/>
   <rect x="50" y="14" width="220" height="166" fill="#C99A5B"/>
   <rect x="50" y="14" width="220" height="166" fill="none" stroke="#fff" stroke-width="2"/>
   <line x1="44" y1="92" x2="276" y2="92" stroke="#fff" stroke-width="3"/>
   <line x1="50" y1="70" x2="270" y2="70" stroke="#fff" stroke-width="1.2" opacity=".8"/>
   <line x1="50" y1="114" x2="270" y2="114" stroke="#fff" stroke-width="1.2" opacity=".8"/>
-  <text x="160" y="40" text-anchor="middle" font-size="10" fill="#fff" opacity=".7" font-family="Inter,sans-serif">OPPONENT</text>
   ${S.overlay||simple()?'':'<text x="160" y="150" text-anchor="middle" font-size="10" fill="#fff" opacity=".7" font-family="Inter,sans-serif">'+(S.yt?'WATCHING ON YOUTUBE':'VIDEO PREVIEW')+'</text>'}
   ${dots}</svg>`;
 }
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function updateVideo(){document.getElementById('court').innerHTML=courtSVG();const b=document.getElementById('ovbtn');b.setAttribute('aria-pressed',S.overlay);b.textContent=(S.overlay?'Hide':'Show')+' rotation'}
+function updateVideo(){document.getElementById('video').classList.toggle('half',!(vidOn&&!simple()));document.getElementById('court').innerHTML=courtSVG();const b=document.getElementById('ovbtn');b.setAttribute('aria-pressed',S.overlay);b.textContent=(S.overlay?'Hide':'Show')+' rotation'}
 function onCourt(){return [4,3,2,5,6,1].map(k=>atPos(k,S.r))}
 /* System view for attack, ball handling and ref violation: front row OH, MB, S or OPP (whichever is front); back row L (or the serving MB), OH, S or OPP (whichever is back).
    Pass and Sub keep the true rotation from onCourt(). */
@@ -514,7 +526,7 @@ function padHTML(){
   if(st.skill==='attack'){
     const so='Attack · <b>#'+st.player+'</b>';
     if(st.kill)return head(so+' · <b>Kill</b> · which shot?')+`<div class="grid g4">${['Line','Cross','Tip'].map(v=>`<button class="btn big" data-shot="${v}">${v}</button>`).join('')}<button class="btn skip" data-shot="">Skip</button></div>`;
-    return head(so+' · result?')+`<div class="grid g3"><button class="btn big good" data-res="kill">Kill<small>point to us</small></button><button class="btn big" data-res="in play">In play<small>they dig it</small></button><button class="btn big" data-res="freeball">Freeball<small>easy ball over</small></button><button class="btn big bad" data-res="blocked">Blocked<small>point to them</small></button><button class="btn big" data-res="recycle">Recycle<small>back to our side</small></button><button class="btn big bad" data-res="error">Error<small>point to them</small></button></div><p class="note">Recycle = their block or a tool sends it back to us, so we attack again. Line, Cross or Tip is asked only after a Kill.</p>`;
+    return head(so+' · result?')+`<div class="grid g3"><button class="btn big good" data-res="kill">Kill<small>point to us</small></button><button class="btn big bad" data-res="error">Error<small>point to them</small></button><button class="btn big bad" data-res="blocked">Blocked<small>point to them</small></button><button class="btn big" data-res="freeball">Freeball<small>easy ball over</small></button><button class="btn big" data-res="in play">Opp. Dug<small>they dig it</small></button><button class="btn big" data-res="recycle">Recycle<small>back to our side</small></button></div><p class="note">Recycle = their block or a tool sends it back to us, so we attack again. Line, Cross or Tip is asked only after a Kill.</p>`;
   }
 }
 function matchView(){
@@ -597,7 +609,7 @@ function reportView(){
   const src=reportEvents();
   const past=HIST.filter(h=>h.id!==S.mid).slice().reverse();
   const opt=(v,t,sel)=>`<option value="${v}"${sel?' selected':''}>${esc(t)}</option>`;
-  const lab=h=>niceDate(h.date)+' · vs '+h.them+(setsLine(h)?' · '+setsLine(h):'');
+  const lab=h=>niceDate(h.date)+' · vs '+h.them+(h.from?' · from '+h.from:'')+(setsLine(h)?' · '+setsLine(h):'');
   const msel=`<select id="r-match" aria-label="Match">${opt('live','Current match · '+niceDate(S.date)+' vs '+TEAM.them,live)}${past.map(h=>opt('h'+h.id,lab(h),m&&!live&&m.id===h.id)).join('')}${opt('sample','Sample match '+SAMPLE.us+'–'+SAMPLE.them,!m)}</select>`;
   const ssel=`<select id="r-set" aria-label="Set"${nSets>1?'':' disabled'}>${opt('all','All sets',S.rSet==='all')}${m?Array.from({length:nSets},(_,i)=>opt(i+1,'Set '+(i+1),S.rSet===i+1)).join(''):''}</select>`;
   const setBtns=m?`<div class="reditbar"><button class="link" data-re="open">${S.rEdit?'Close edit':'Edit match & sets'}</button></div>`+(S.rEdit?editPanel(m,live):''):'';
@@ -609,6 +621,7 @@ function reportView(){
   screen.innerHTML=`<div class="rep">
     <div class="rsel"><label>Match${msel}</label><label>Set${ssel}</label></div>
     ${mline}${m&&m.note?`<p class="mline" style="color:var(--muted)">🤖 ${esc(m.note)}</p>`:''}${setBtns}
+    <div class="xfer"><button class="btn" data-act="send-match" ${m&&m.events.length?'':'disabled'}>Send Match<small>Share To Another Coach</small></button><label class="btn">Import Match<small>Add A Match You Were Sent</small><input type="file" id="imp" accept=".json,application/json" hidden></label></div>
     <div class="heads">
       <div class="head"><small>Serve in</small><b>${pct(s.srvIn,s.srv)}</b><span>${s.srvIn} of ${s.srv} serves</span></div>
       <div class="head"><small>Kills</small><b>${s.kills}</b><span>${s.ak} attack · ${s.bk} block</span></div>
@@ -689,11 +702,12 @@ function teamView(){
   const posOpts=['S','OH','MB','OPP','DS','L'],where=['Right back','Right front','Middle front','Left front','Left back','Middle back'];
   const rows=[];for(let i=0;i<14;i++)rows.push(ROSTER[i]||{n:'',name:'',pos:'OH'});
   screen.innerHTML=`<div class="setup">
-    <div class="two"><label class="field">Your team<select id="t-us" aria-label="Your team">${TEAMS.map(t=>`<option value="${esc(t.id)}"${t.id===ACTIVE?' selected':''}>${esc(t.name)}</option>`).join('')}<option value="__new">+ Add new team</option></select></label><label class="field">Opponent<input id="t-them" value="${esc(TEAM.them)}" maxlength="20"></label></div>
-    <div class="two" id="newteam" hidden><label class="field">New team name<input id="nt-name" maxlength="20" placeholder="e.g. Cougar 16U"></label><div class="field" style="justify-content:flex-end;gap:6px"><button class="btn hot" data-act="nt-create" style="min-height:40px">Create team</button><button class="btn skip" data-act="nt-cancel" style="min-height:36px">Cancel</button></div></div>
+    <div class="two"><label class="field">Your team<select id="t-us" aria-label="Your team">${TEAMS.map(t=>`<option value="${esc(t.id)}"${t.id===ACTIVE?' selected':''}>${esc(t.name)}</option>`).join('')}<option value="__new">+ Add new team</option></select></label><label class="field">Opponent<input id="t-them" value="${esc(TEAM.them)}" maxlength="40"></label></div>
+    <label class="field">Your team name<input id="t-name" value="${esc(TEAM.us)}" maxlength="40" aria-label="Your team name"></label>
+    <div class="two" id="newteam" hidden><label class="field">New team name<input id="nt-name" maxlength="40" placeholder="e.g. Cougar 16U"></label><div class="field" style="justify-content:flex-end;gap:6px"><button class="btn hot" data-act="nt-create" style="min-height:40px">Create team</button><button class="btn skip" data-act="nt-cancel" style="min-height:36px">Cancel</button></div></div>
     <h2>Roster</h2><p class="note">Up to 14 players. Leave unused rows blank. Saved on this device.</p>
     <div class="prow r3 hdr"><span>Jersey</span><span>Name</span><span>Role</span></div>
-    ${rows.map((p,i)=>`<div class="prow r3"><input id="n${i}" inputmode="numeric" maxlength="2" placeholder="#" value="${p.n}" aria-label="Jersey number, player ${i+1}"><input id="nm${i}" maxlength="14" placeholder="Name" value="${esc(p.name)}" aria-label="Name, player ${i+1}"><select id="ps${i}" aria-label="Role, player ${i+1}">${posOpts.map(o=>`<option${o===p.pos?' selected':''}>${o}</option>`).join('')}</select></div>`).join('')}
+    ${rows.map((p,i)=>`<div class="prow r3"><input id="n${i}" inputmode="numeric" maxlength="2" placeholder="#" value="${p.n}" aria-label="Jersey number, player ${i+1}"><input id="nm${i}" maxlength="30" placeholder="Name" value="${esc(p.name)}" aria-label="Name, player ${i+1}"><select id="ps${i}" aria-label="Role, player ${i+1}">${posOpts.map(o=>`<option${o===p.pos?' selected':''}>${o}</option>`).join('')}</select></div>`).join('')}
     <h2>Starting six</h2><p class="note">Who starts in each spot for rotation 1. The spots go counter-clockwise around the court, starting at right back.</p>
     ${where.map((w,i)=>`<div class="prow r2"><span class="pos"><b>P${i+1}</b>${w}</span><select id="st${i}" aria-label="Starter, position ${i+1}">${starterOpts(ROSTER,LINEUP[i])}</select></div>`).join('')}
     <p class="note" id="team-msg"></p>
@@ -713,15 +727,17 @@ function render(){
 }
 
 /* ---------- events ---------- */
-function menuOpen(o){const t=document.getElementById('tabs'),b=document.getElementById('burger');t.hidden=!o;b.setAttribute('aria-expanded',o);b.setAttribute('aria-label',o?'Close menu':'Menu')}
-document.getElementById('burger').addEventListener('click',()=>menuOpen(document.getElementById('tabs').hidden));
+function setMenu(open){const t=document.getElementById('tabs'),m=document.getElementById('menubtn');t.hidden=!open;m.setAttribute('aria-expanded',open);try{localStorage.setItem('baegu-menu',open?'1':'0')}catch(e){}}
+try{if(localStorage.getItem('baegu-menu')==='1')setMenu(true)}catch(e){}
+document.getElementById('menubtn').addEventListener('click',()=>setMenu(document.getElementById('tabs').hidden));
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.tab=b.dataset.tab;render()});
-screen.addEventListener('change',e=>{if(e.target.id==='r-match'){const v=e.target.value;S.reportSrc=v==='live'||v==='sample'?v:Number(v.slice(1));S.rSet='all';render();return}if(e.target.id==='r-set'){S.rSet=e.target.value==='all'?'all':Number(e.target.value);render();return}if(e.target.id!=='mdate')return;if(!e.target.value){e.target.value=S.date;return}S.date=e.target.value;addLog('ok','Match date set · '+S.date);toast('Date: '+niceDate(S.date))});
+screen.addEventListener('change',e=>{if(e.target.id==='imp'){const f=e.target.files&&e.target.files[0];if(f)importMatch(f);e.target.value='';return}if(e.target.id==='r-match'){const v=e.target.value;S.reportSrc=v==='live'||v==='sample'?v:Number(v.slice(1));S.rSet='all';render();return}if(e.target.id==='r-set'){S.rSet=e.target.value==='all'?'all':Number(e.target.value);render();return}if(e.target.id!=='mdate')return;if(!e.target.value){e.target.value=S.date;return}S.date=e.target.value;addLog('ok','Match date set · '+S.date);toast('Date: '+niceDate(S.date))});
 screen.addEventListener('change',e=>{if(e.target.id!=='t-us')return;const v=e.target.value;if(v==='__new'){document.getElementById('newteam').hidden=false;const n=document.getElementById('nt-name');n.value='';n.focus();return}if(S.events.length&&S.started){toast('End this match before switching teams');e.target.value=ACTIVE;return}useTeam(v);toast('Team: '+TEAM.us);render()});
 screen.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;
   if(b.dataset.act==='nt-cancel'){document.getElementById('newteam').hidden=true;document.getElementById('t-us').value=ACTIVE}
   if(b.dataset.act==='nt-create'){const nm=document.getElementById('nt-name').value.trim();if(!nm){toast('Type a team name');return}if(TEAMS.some(t=>t.name.toLowerCase()===nm.toLowerCase())){toast('You already have a team called '+nm);return}if(S.events.length&&S.started){toast('End this match first');return}
     const ro=['S','OH','MB','OPP','OH','MB'].map((r,i)=>({n:i+1,name:'Player '+(i+1),pos:r}));const t={id:'t'+Date.now(),name:nm,roster:ro,lineup:[1,2,3,4,5,6]};TEAMS.push(t);useTeam(t.id);toast('Created '+nm+'. Enter the roster, then Save team');render()}});
+screen.addEventListener('input',e=>{if(e.target.id==='t-name'){const o=document.querySelector('#t-us option[value="'+ACTIVE+'"]');if(o)o.textContent=e.target.value.trim()||TEAM.us}});
 screen.addEventListener('input',e=>{if(e.target.id==='t-us'||e.target.id==='t-them'){const b=document.getElementById(e.target.id==='t-us'?'fs-us':'fs-them');if(b)b.textContent=e.target.value.trim()||(e.target.id==='t-us'?'Us':'Opponent')}});
 screen.addEventListener('input',e=>{if(S.tab!=='team'||!/^(n|nm)\d+$/.test(e.target.id))return;const ro=readRoster();for(let i=0;i<6;i++){const s=document.getElementById('st'+i),v=Number(s.value);s.innerHTML=starterOpts(ro,v)}});
 const ytbar=document.getElementById('ytbar');
@@ -779,6 +795,7 @@ screen.addEventListener('click',e=>{
   if(d.rset){S.rSet=d.rset==='all'?'all':Number(d.rset);render();return}
   if(d.act==='start-match'){S.askServe=true;render();return}
   if(d.act==='reset-match'){S.askReset=true;S.confirmEnd=false;S.confirmEndM=false;render();return}
+  if(d.act==='send-match'){const m=repMatch();if(m&&m.events.length)sendMatch(m);return}
   if(d.act==='end-match'){if(!S.confirmEndM){S.confirmEndM=true;S.confirmEnd=false;render();return}
     if(S.us||S.them)S.sets.push({us:S.us,them:S.them});S.us=0;S.them=0;const old=S.mid,res=S.sets.map(x=>x.us+'–'+x.them).join(', ')||'no sets';const won=S.sets.filter(x=>x.us>x.them).length,lost=S.sets.filter(x=>x.them>x.us).length;
     if(!S.events.length)S.events.push({t:S.clock,set:S.set,skill:'note',auto:true});S.ended=true;saveMatch();S.ended=false;addLog('ok','Match ended · '+won+'–'+lost+' in sets ('+res+')');
@@ -800,7 +817,7 @@ screen.addEventListener('click',e=>{
       ro.push({n,name:nm||('Player '+(i+1)),pos:document.getElementById('ps'+i).value})}
     if(ro.length<6){msg.textContent='Enter at least 6 players.';return}
     const lu=[];for(let i=0;i<6;i++){const v=Number(document.getElementById('st'+i).value);if(!ro.some(p=>p.n===v)){msg.textContent='Pick a starter for P'+(i+1)+'.';return}if(lu.includes(v)){msg.textContent='#'+v+' is picked as a starter twice.';return}lu.push(v)}
-    ROSTER=ro;LINEUP=lu;if(!S.events.length||S.court.some(n=>!ro.some(p=>p.n===n)))S.court=lu.slice();TEAM={us:TEAM.us||'Us',them:document.getElementById('t-them').value.trim()||'Opponent'};saveTeam();
+    ROSTER=ro;LINEUP=lu;if(!S.events.length||S.court.some(n=>!ro.some(p=>p.n===n)))S.court=lu.slice();TEAM={us:(document.getElementById('t-name').value.trim()||TEAM.us||'Us'),them:document.getElementById('t-them').value.trim()||'Opponent'};saveTeam();
     addLog('ok','Team saved · '+ro.map(p=>'#'+p.n).join(' '));
     if(d.act==='new-match'){saveMatch();Object.assign(S,{started:false,mid:Date.now(),setLineup:LINEUP.slice(),date:today(),set:1,sets:[],rSet:'all',confirmEnd:false,setFirst:undefined,clock:(vidOn||S.yt)?S.clock:0,court:LINEUP.slice(),events:[],us:0,them:0,r:0,serving:S.firstServe!=='them',step:null,history:[],reportSrc:'live',tab:'match'});addLog('ok','New match started · '+(S.serving?'we serve':'they serve'));toast('New match ready');render();return}
     toast('Team saved');render();return}
