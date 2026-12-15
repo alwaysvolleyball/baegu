@@ -7,12 +7,12 @@ Volleyball stat tracking for coaches. Single-page web app, installable on a phon
 - `index.html` is the whole app. Data (team, matches) is saved in the browser on each device.
 - Hosted with GitHub Pages from the `main` branch root.
 
-## v1.4.2 (Dec 13, 2026)
+## v1.4.2 (Dec 13, 2026, live Dec 14)
 
 - Team tab: Libero spot under the starting six (pick which libero plays, or none).
 - Team tab: save several starting sixes per team (dropdown, each with a name and libero); the selected one is used for new matches. The set lineup check can load any saved starting six.
 - Match: Timeout button next to Replay and Sub, counter shows us:them for the set; tap it, then the team that called it (2 per team per set).
-- Report: players listed by jersey number; Serve errors column and headline; team Hitting eff and Pass avg headlines; Timeouts with the score they were called at; Passing breakdown (0–3 counts, per player) above the Error breakdown.
+- Report: players listed by jersey number; table headers shortened to S, SE, AE, BD, BK and Eff column removed; Serve errors column and headline; team Hitting eff and Pass avg headlines; Timeouts with the score they were called at; Passing breakdown (0–3 counts, per player) above the Error breakdown.
 
 ## v1.4.1 (Dec 12, 2026)
 
