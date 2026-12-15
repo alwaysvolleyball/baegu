@@ -9,7 +9,8 @@ Volleyball stat tracking for coaches. Single-page web app, installable on a phon
 
 ## v1.4.2 (Dec 13, 2026, live Dec 14)
 
-- Simple pad: Serve and Pass are one button. It shows Serve (with the server's number) when we are about to serve, and Pass the rest of the time.
+- Simple pad: Serve and Pass are one button. It shows Serve (with the server's number) when we are about to serve, and Pass the rest of the time. Block moved up beside them.
+- Simple pad: Unforced error button (pick the player, point to them); Report shows UE per player and in the Error breakdown.
 
 - Team tab: Libero spot under the starting six (pick which libero plays, or none).
 - Team tab: save several starting sixes per team (dropdown, each with a name and libero); the selected one is used for new matches. The set lineup check can load any saved starting six.
