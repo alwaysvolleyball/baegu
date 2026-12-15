@@ -366,10 +366,11 @@ function simplePad(){
   const srv=atPos(1,S.r),fresh=S.events.length<=(S.rallyStart||0);
   return `<div class="lbl side"><i></i>${esc(TEAM.us)}</div>
   <div class="grid g3">
-    <button class="btn" data-skill="serve" ${S.serving&&!S.served?'':'disabled'}>Serve<small>${S.serving?(S.served?'served':'#'+srv.n):'they serve'}</small></button>
-    <button class="btn" data-skill="pass" ${!S.serving||S.served?'':'disabled'}>Pass<small>0–3</small></button>
+    ${S.serving&&!S.served?`<button class="btn" data-skill="serve">Serve<small>#${srv.n}</small></button>`:`<button class="btn" data-skill="pass">Pass<small>0–3</small></button>`}
     <button class="btn" data-skill="attack">Attack<small>kill / error</small></button>
     <button class="btn" data-skill="block">Block<small>block kill</small></button>
+  </div>
+  <div class="grid g2">
     <button class="btn" data-skill="fault" data-k="bh" style="font-size:14px">Ball handling<small>double, lift</small></button>
     <button class="btn" data-skill="fault" data-k="vio" style="font-size:14px">Ref violation<small>net, foot</small></button>
   </div>
