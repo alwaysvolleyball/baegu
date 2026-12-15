@@ -7,7 +7,7 @@ Volleyball stat tracking for coaches. Single-page web app, installable on a phon
 - `index.html` is the whole app. Data (team, matches) is saved in the browser on each device.
 - Hosted with GitHub Pages from the `main` branch root.
 
-## v1.4.2 (Dec 13, 2026)
+## v1.4.2 (Dec 13, 2026, live Dec 14)
 
 - Team tab: Libero spot under the starting six (pick which libero plays, or none).
 - Team tab: save several starting sixes per team (dropdown, each with a name and libero); the selected one is used for new matches. The set lineup check can load any saved starting six.
