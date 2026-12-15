@@ -631,9 +631,9 @@ function reportView(){
       <div class="head"><small>Pass avg</small><b>${s.pn?(s.ps/s.pn).toFixed(2):'–'}</b><span>${s.pn} passes, 0–3</span></div>
     </div>
     <section><h2>Players</h2><div class="tbl"><table>
-      <thead><tr><th>Player</th><th>+</th><th>−</th><th>+/−</th><th>Srv in</th><th>Srv err</th><th>Aces</th><th>K</th><th>Att err</th><th>Blkd</th><th>Eff</th><th>Blk K</th><th>Pass</th></tr></thead>
+      <thead><tr><th>Player</th><th>+</th><th>−</th><th>+/−</th><th>S</th><th>SE</th><th>Aces</th><th>K</th><th>AE</th><th>BD</th><th>Eff</th><th>BK</th><th>Pass</th></tr></thead>
       <tbody>${ro.filter(p=>{const x=s.P[p.n];return !m||(live&&S.court.includes(p.n))||x.srv||x.ta||x.pass||x.bk||x.be}).sort((a,b)=>a.n-b.n).map(p=>{const x=s.P[p.n];const pl=x.ace+x.k+x.bk,mi=x.srvErr+x.ae+x.be+(x.fe||0)+(x.aced||0),nt=pl-mi;return `<tr><td>#${p.n} ${esc(p.name)}</td><td>${pl}</td><td>${mi}</td><td><b style="color:${nt>0?'var(--good)':nt<0?'var(--bad)':'inherit'}">${nt>0?'+'+nt:nt<0?'−'+(-nt):'0'}</b></td><td>${pct(x.srvIn,x.srv)}</td><td>${x.srvErr}</td><td>${x.ace}</td><td>${x.k}</td><td>${x.ae}</td><td>${x.abl||0}</td><td>${x.ta?effTxt(x.k-x.ae,x.ta):'–'}</td><td>${x.bk}</td><td>${x.pass?(x.passSum/x.pass).toFixed(2):'–'}</td></tr>`}).join('')}</tbody>
-    </table></div><p class="note">Players are in jersey order. Srv err = serve errors. + = kills, aces and block kills. − = serve, attack, ball handling and ref errors, plus times aced. Eff = (kills − errors) ÷ attempts. Blkd = times blocked (included in Att err). Pass = average on the 0–3 scale.</p></section>
+    </table></div><p class="note">Players are in jersey order. S = serves in %. SE = serve errors. AE = attack errors. BD = times blocked (included in AE). BK = block kills. + = kills, aces and block kills. − = serve, attack, ball handling and ref errors, plus times aced. Eff = (kills − errors) ÷ attempts. Pass = average on the 0–3 scale.</p></section>
     ${toSection(m)}
     <section><h2>Rotations</h2>
       ${anyRot?`<p class="note">Rotation ${weakest+1} loses the most points when receiving. Start practice there.</p>`:'<p class="note">Score some points to see which rotation struggles.</p>'}
