@@ -262,12 +262,12 @@ const DEF=[
 ];
 /* Isaac's team: built-in default (pasted 2026-11-29). DEF above is only for the sample match. */
 const MYTEAM=[
-  {n:1,name:'Dalilah Carlso',pos:'S'},{n:2,name:'Olivia Severso',pos:'S'},{n:3,name:'Celine Xue',pos:'MB'},{n:4,name:'Leilah Birth',pos:'MB'},
-  {n:5,name:'Maya Tam',pos:'MB'},{n:6,name:'Abby Dennis',pos:'MB'},{n:7,name:'Peyton Hystek',pos:'OH'},{n:8,name:'Juliette Lafle',pos:'OH'},
-  {n:9,name:'Ella Tchoi',pos:'OH'},{n:10,name:'Ghalla Albaloo',pos:'OH'},{n:11,name:'Mackenzie Stua',pos:'OPP'},{n:12,name:'Raha Afshar',pos:'OPP'},
+  {n:1,name:'Dalilah Carlsonsosa',pos:'S'},{n:2,name:'Olivia Severson',pos:'S'},{n:3,name:'Celine Xue',pos:'MB'},{n:4,name:'Leilah Birth',pos:'MB'},
+  {n:5,name:'Maya Tam',pos:'MB'},{n:6,name:'Abby Dennis',pos:'MB'},{n:7,name:'Peyton Hystek',pos:'OH'},{n:8,name:'Juliette Lafleur',pos:'OH'},
+  {n:9,name:'Ella Tchoi',pos:'OH'},{n:10,name:'Ghalla Albaloo',pos:'OH'},{n:11,name:'Pearl Monds',pos:'OPP'},{n:12,name:'Raha Afshar',pos:'OPP'},
   {n:13,name:'Wakana Yoshihi',pos:'L'},{n:14,name:'Olivia da Luz',pos:'L'}
 ];
-let ROSTER=MYTEAM.map(p=>({...p})),TEAM={us:'Cougar 2027',them:'Opponent'},LINEUP=[1,7,3,11,8,4];
+let ROSTER=MYTEAM.map(p=>({...p})),TEAM={us:'Cougar 2027',them:'Opp'},LINEUP=[1,7,3,11,8,4];
 try{const sv=JSON.parse(localStorage.getItem('courtside-team')||'null');if(sv&&Array.isArray(sv.roster)&&sv.roster.length>=6&&sv.roster.length<=14){ROSTER=sv.roster;LINEUP=Array.isArray(sv.lineup)&&sv.lineup.length===6?sv.lineup:sv.roster.slice(0,6).map(p=>p.n);if(sv.team)TEAM=sv.team}}catch(e){}
 /* Saved teams: each "your team" keeps its own roster and starting six. The first one is migrated from the single saved team. */
 var TEAMS=[],ACTIVE='';try{const t=JSON.parse(localStorage.getItem('baegu-teams')||'[]');if(Array.isArray(t))TEAMS=t.filter(x=>x&&x.id&&Array.isArray(x.roster)&&x.roster.length>=6&&Array.isArray(x.lineup)&&x.lineup.length===6);ACTIVE=localStorage.getItem('baegu-team-active')||''}catch(e){}

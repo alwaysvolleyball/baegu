@@ -10,6 +10,7 @@ Volleyball stat tracking for coaches. Single-page web app, installable on a phon
 ## v1.4.2 (Dec 13, 2026, live Dec 14)
 
 - Simple pad: Serve and Pass are one button. It shows Serve (with the server's number) when we are about to serve, and Pass the rest of the time. Block moved up beside them.
+- Default team updated from Isaac's saved team: full names (#1 Dalilah Carlsonsosa, #2 Olivia Severson, #8 Juliette Lafleur), #11 is now Pearl Monds, opponent "Opp", libero #13.
 - Simple pad: Unforced error button (pick the player, point to them); Report shows UE per player and in the Error breakdown.
 
 - Team tab: Libero spot under the starting six (pick which libero plays, or none).
